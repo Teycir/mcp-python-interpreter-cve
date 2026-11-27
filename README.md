@@ -4,7 +4,7 @@
 code in the server process via `eval()` + `exec()` with full `__builtins__`, no sandbox, no
 allowlist, no timeout. The server also offers a `streamable-http` transport bound to
 `0.0.0.0:8000` by default with **no authentication**, making the code-injection sink
-reachable remotely.
+reachable remotely when the HTTP transport is explicitly enabled.
 
 | | |
 |---|---|
@@ -13,7 +13,8 @@ reachable remotely.
 | Audited | v1.2.5, commit `0e7b72b` (2026-11-27) |
 | Affected | v1.2.5 (latest release at time of report) |
 | Fixed in | none — upstream has not responded |
-| Severity | Critical — CVSS 3.1 **9.8** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
+| Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
+| Severity | Medium **when stdio-only (default)** — CVSS 3.1 **6.5** `AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` |
 | CWE | CWE-94 |
 | CVE | none assigned yet — submission in progress |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
@@ -32,9 +33,24 @@ library. No sandbox, no restricted builtins, no allowlist, no timeout for inline
 binds to `MCP_HOST:MCP_PORT` (default `0.0.0.0:8000`) with no authentication. No token,
 API key, or access control is required to invoke any tool.
 
-An unauthenticated attacker who can reach the port can initialize the MCP session, list
-tools, and invoke `run_python_code` over HTTP — achieving remote code execution on the host
-as the server user.
+The default transport is **stdio** (local only). The HTTP transport is **opt-in** via
+`MCP_TRANSPORT=streamable-http`. When enabled with the default bind `0.0.0.0:8000`, the
+code-injection sink is reachable remotely with no authentication.
+
+## DNS rebinding protection (partial defense)
+
+The MCP SDK ships a transport-security layer that validates Host headers. Testing confirmed:
+
+| Host header | Result |
+|---|---|
+| `127.0.0.1:8000` (with port) | ACCEPTED |
+| `127.0.0.1` (without port) | REJECTED (421) |
+| `attacker.com` | REJECTED (421) |
+| No Host header | ACCEPTED |
+
+This provides partial protection against browser-based attacks but does **not** protect
+against direct HTTP clients (curl, Python, custom tools) that send `Host: <ip>:<port>` or
+no Host header.
 
 ## Reproduce
 
@@ -49,6 +65,10 @@ python3 cve-submission/pocs/yzfly_hardened_mcp_http_proof_v3.py
 
 Expected: all 6 critical confirmation vectors PASS (HTTP reachable, initialize over HTTP,
 tool exposure, RCE, env disclosure, file read, group escape surface) and exit code 0.
+
+**Remote accessibility:** The proof was verified from an isolated Docker container
+(separate network namespace) connecting to the host's `0.0.0.0:8000`, confirming the
+vulnerability is reachable from a different network context.
 
 Full working PoCs:
 - `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v3.py` — end-to-end through MCP streamable-HTTP (6 critical vectors, definitive)
@@ -99,7 +119,9 @@ local loopback pipe to the server subprocess.
 ## Disclosure
 
 Vendor contact: ethereal_ai@hotmail.com (author email in pyproject.toml). No `SECURITY.md`
-and no GitHub private vulnerability reporting exist on the repository. This bundle is
-prepared for submission to a CNA (VulnCheck / VulDB / MITRE CVE form). Vendor notification
-will be attempted via the listed email before CNA submission. No third-party systems were
-contacted; all verification used read-only PoCs against a local install with dummy data only.
+and no GitHub private vulnerability reporting exist on the repository. Email delivery was
+attempted but could not be completed from this environment (no SMTP server configured). No
+vendor response received. This bundle is prepared for submission to a CNA (VulnCheck /
+VulDB / MITRE CVE form). Vendor notification will be retried via the listed email before
+CNA submission. No third-party systems were contacted; all verification used read-only PoCs
+against a local install with dummy data only.

@@ -14,7 +14,8 @@ mcp-python-interpreter (PyPI package)
 ```
 yzfly — https://github.com/yzfly/mcp-python-interpreter
 Contact: ethereal_ai@hotmail.com (author email in pyproject.toml)
-Vendor notification: pending — will be attempted via the listed email before CNA submission.
+Vendor notification: Email delivery attempted but could not be completed from this environment
+(no SMTP server configured). No vendor response received. Will be retried before CNA submission.
 No SECURITY.md and no GitHub private vulnerability reporting channel on the repository.
 ```
 
@@ -24,7 +25,7 @@ No SECURITY.md and no GitHub private vulnerability reporting channel on the repo
 v1.2.5 (latest release at time of report, 2026-11-01) and all earlier versions.
 The eval()/exec() code path is present in every release and is the documented default behavior
 (execution_mode="inline"). The streamable-http transport with no authentication is present in
-v1.2.5 and binds to 0.0.0.0:8000 by default.
+v1.2.5 and binds to 0.0.0.0:8000 by default when enabled via MCP_TRANSPORT=streamable-http.
 ```
 
 ## Vulnerability type
@@ -43,37 +44,47 @@ There is no sandbox, no restricted builtins, no AST allowlist, and no timeout fo
 
 The server also offers a streamable-http transport (MCP_TRANSPORT=streamable-http) that binds
 to 0.0.0.0:8000 by default with no authentication (mcp_python_interpreter/main.py:35-104).
-An unauthenticated attacker who can reach the port can initialize the MCP session, list tools,
-and invoke run_python_code over HTTP — achieving remote code execution on the host as the
-server user.
+The default transport is stdio (local only); HTTP is opt-in. When the HTTP transport is enabled
+and bound to a network-reachable interface, an unauthenticated attacker who can reach the port
+can initialize the MCP session, list tools, and invoke run_python_code over HTTP — achieving
+remote code execution on the host as the server user.
 
-Reproduced on v1.2.5: arbitrary Python executed in-process over HTTP; environment variables
-returned; /etc/passwd readable; command output returned; no authentication required.
+Reproduced on v1.2.5:
+- Started the server with MCP_TRANSPORT=streamable-http, MCP_HOST=0.0.0.0, MCP_PORT=8000
+- Connected from an isolated Docker container (separate network namespace)
+- Performed MCP initialize handshake over HTTP (no auth)
+- Listed tools over HTTP (no auth)
+- Invoked run_python_code over HTTP via tools/call — arbitrary code executed (uid=1000)
+- Environment variables, /etc/passwd, and group membership all accessible over HTTP
+
+DNS rebinding protection exists but has gaps: Host headers with port numbers (e.g.
+"127.0.0.1:8000") and missing Host headers are accepted; Host headers without port or with
+domain names are rejected (421 Misdirected Request). Direct HTTP clients are not protected.
 
 Vendor contact: ethereal_ai@hotmail.com (author email in pyproject.toml). Vendor notification
-pending.
+attempted but email delivery could not be completed (no SMTP server). No vendor response.
+
+CVSS 3.1: 9.8 Critical (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H) when the HTTP transport is
+enabled and network-exposed. 6.5 Medium (AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H) when only the
+default stdio transport is used.
 ```
 
 ## Impact
 
 ```
-Arbitrary code execution in the MCP server process = full host compromise as the server user,
-reachable remotely over HTTP with no authentication.
+Arbitrary code execution in the MCP server process = full host compromise as the server user.
+When the HTTP transport is enabled and network-reachable, this is achievable remotely with no
+authentication.
 
 Credentials (LLM API keys, cloud credentials, database passwords) are disclosed via environment
 variables. Files (~/.ssh/id_rsa, .env, source code) are readable. Subprocess spawning and
 network egress are possible. If the server account has docker/libvirt/kvm group membership,
-container and VM escape is possible (deployment-specific).
+container and VM escape is possible (deployment-specific — not a universal characteristic).
 
-Severity: Critical (CVSS 3.1 9.8, AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H).
-
-- AV:N: The streamable-HTTP transport is network-accessible (binds to 0.0.0.0:8000 by default).
-- AC:L: No complexity — a single HTTP POST to /mcp with tools/call invokes run_python_code.
-- PR:N: No authentication or privileges required — the HTTP transport accepts all requests.
-- UI:N: No user interaction during exploitation — the attacker sends HTTP requests directly.
-- S:U: Scope unchanged — the vulnerable component (MCP server process) and impacted component
-  (the host it runs on) are the same authority.
-- C:H/I:H/A:H: Full confidentiality, integrity, and availability impact on the host.
+Severity: Critical (CVSS 3.1 9.8, AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H) when HTTP transport
+is enabled and network-exposed.
+Severity: Medium (CVSS 3.1 6.5, AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H) when only stdio
+transport is used.
 ```
 
 ## References
@@ -106,13 +117,15 @@ Reporter bundle: https://github.com/Teycir/mcp-python-interpreter-cve (private)
 ```
 
 See `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v3.py` for a complete, self-checking
-reproduction script.
+reproduction script that was verified from an isolated Docker container (separate network
+namespace) connecting to the host's 0.0.0.0:8000.
 
 ## Vendor contact
 
 ```
 Vendor contact email found in pyproject.toml: ethereal_ai@hotmail.com.
-Vendor notification will be attempted via this email before CNA submission.
+Vendor notification attempted via email but could not be delivered (no SMTP server
+available in this environment). No vendor response received.
 No SECURITY.md exists; private vulnerability reporting is disabled on the repository.
 If no response is received, this is submitted as CNA of last resort.
 ```
@@ -123,21 +136,27 @@ If no response is received, this is submitted as CNA of last resort.
 2026-11-27  vulnerability identified in source and reproduced live against local v1.2.5 install
             (stdio transport, 4/4 vectors PASS)
 2026-11-27  vulnerability reproduced over HTTP streamable transport (6/6 critical vectors PASS)
+            from an isolated Docker container (separate network namespace)
 2026-11-27  vendor contact identified (ethereal_ai@hotmail.com in pyproject.toml)
-2026-11-27  this CVE submission (vendor notification pending)
+2026-11-27  vendor notification attempted via email but could not be delivered
+2026-11-27  this CVE submission (vendor notification pending retry)
 ```
 
 ## Notes for the reviewer
 
 ```
-The vulnerability is reachable remotely over HTTP with no authentication. The streamable-http
-transport binds to 0.0.0.0:8000 by default. The run_python_code tool executes arbitrary Python
-via eval()/exec() with full __builtins__, no sandbox, no allowlist, no timeout. This is a
-genuine security boundary violation: an unauthenticated network attacker achieves remote code
-execution on the host.
+The vulnerability is reachable remotely over HTTP with no authentication when the
+streamable-http transport is enabled. The streamable-http transport binds to 0.0.0.0:8000
+by default. The run_python_code tool executes arbitrary Python via eval()/exec() with full
+__builtins__, no sandbox, no allowlist, no timeout. This is a genuine security boundary
+violation: an unauthenticated network attacker achieves remote code execution on the host.
 
-Vendor contact exists (ethereal_ai@hotmail.com) and notification will be attempted before
-CNA submission. If no response is received, assignment as CNA of last resort is requested.
+DNS rebinding protection exists but has gaps: Host headers with port numbers and missing
+Host headers are accepted; direct HTTP clients are not protected.
+
+Vendor contact exists (ethereal_ai@hotmail.com) but email delivery could not be completed.
+Vendor notification will be retried before CNA submission. If no response is received,
+assignment as CNA of last resort is requested.
 ```
 
 ## After submitting
