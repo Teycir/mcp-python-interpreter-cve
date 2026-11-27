@@ -14,7 +14,7 @@ reachable remotely when the HTTP transport is explicitly enabled.
 | Affected | v1.2.5 (latest release at time of report) |
 | Fixed in | none — upstream has not responded |
 | Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
-| Severity | Underlying code injection exists in stdio (default transport, local-only) — not scored separately |
+| Severity | Underlying code injection exists in stdio (default transport, local-only) — not scored separately as a remote vulnerability |
 | CWE | CWE-94 |
 | CVE | none assigned yet — submission in progress |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |

@@ -47,7 +47,7 @@ to 0.0.0.0:8000 by default with no authentication (mcp_python_interpreter/main.p
 The default transport is stdio (local only); HTTP is opt-in. When the HTTP transport is enabled
 and bound to a network-reachable interface, an unauthenticated attacker who can reach the port
 can initialize the MCP session, list tools, and invoke run_python_code over HTTP — achieving
-remote code execution on the host as the server user.
+remote code execution on the server host as the server user.
 
 Reproduced on v1.2.5:
 - Started the server with MCP_TRANSPORT=streamable-http, MCP_HOST=0.0.0.0, MCP_PORT=8000
@@ -72,8 +72,8 @@ enabled and network-exposed.
 
 ```
 Arbitrary code execution in the MCP server process = full host compromise as the server user,
-reachable remotely over HTTP with no authentication when the HTTP transport is enabled
-and bound to a network-reachable interface.
+reachable remotely over HTTP with no authentication when the streamable-http transport is
+enabled and bound to a network-reachable interface.
 
 Credentials (LLM API keys, cloud credentials, database passwords) are disclosed via environment
 variables. Files (~/.ssh/id_rsa, .env, source code) are readable. Subprocess spawning and
