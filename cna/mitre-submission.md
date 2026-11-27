@@ -1,4 +1,4 @@
-# MITRE cveform submission — mcp-python-interpreter code injection / RCE
+# MITRE cveform submission — mcp-python-interpreter code injection / RCE via unauthenticated HTTP transport
 
 Submit at `https://cveform.mitre.org/`, request type **Create a CVE ID**. Use the text below
 verbatim; it is written for a reviewer who has not seen the case.
@@ -13,8 +13,9 @@ mcp-python-interpreter (PyPI package)
 
 ```
 yzfly — https://github.com/yzfly/mcp-python-interpreter
-Contact attempted: none available — no SECURITY.md, no GitHub private vulnerability reporting
-channel on the repository, no published security contact.
+Contact: ethereal_ai@hotmail.com (author email in pyproject.toml)
+Vendor notification: pending — will be attempted via the listed email before CNA submission.
+No SECURITY.md and no GitHub private vulnerability reporting channel on the repository.
 ```
 
 ## Version
@@ -22,15 +23,14 @@ channel on the repository, no published security contact.
 ```
 v1.2.5 (latest release at time of report, 2026-11-01) and all earlier versions.
 The eval()/exec() code path is present in every release and is the documented default behavior
-(execution_mode="inline").
+(execution_mode="inline"). The streamable-http transport with no authentication is present in
+v1.2.5 and binds to 0.0.0.0:8000 by default.
 ```
 
 ## Vulnerability type
 
 ```
 CWE-94: Improper Control of Generation of Code ("Code Injection")
-Secondary: CWE-522: Insufficiently Protected Credentials
-Secondary: CWE-73: External Control of File Name or Path
 ```
 
 ## Description
@@ -41,25 +41,39 @@ execution_mode="inline" runs the supplied Python text in the MCP server process 
 then exec(), with __builtins__ fully available (mcp_python_interpreter/server.py:66, 101-107).
 There is no sandbox, no restricted builtins, no AST allowlist, and no timeout for inline mode.
 
-Any MCP client or agent that can invoke run_python_code achieves arbitrary code execution on
-the host as the server user — including reading environment variables (API keys, tokens),
-reading arbitrary files, and spawning processes.
+The server also offers a streamable-http transport (MCP_TRANSPORT=streamable-http) that binds
+to 0.0.0.0:8000 by default with no authentication (mcp_python_interpreter/main.py:35-104).
+An unauthenticated attacker who can reach the port can initialize the MCP session, list tools,
+and invoke run_python_code over HTTP — achieving remote code execution on the host as the
+server user.
 
-Reproduced on v1.2.5: arbitrary Python executed in-process; environment variables returned;
-/etc/passwd readable; supplementary groups included sudo, docker, libvirt, kvm.
+Reproduced on v1.2.5: arbitrary Python executed in-process over HTTP; environment variables
+returned; /etc/passwd readable; command output returned; no authentication required.
 
-No private reporting channel exists on the upstream repository.
+Vendor contact: ethereal_ai@hotmail.com (author email in pyproject.toml). Vendor notification
+pending.
 ```
 
 ## Impact
 
 ```
-Arbitrary code execution in the MCP server process = full host compromise as the server user.
+Arbitrary code execution in the MCP server process = full host compromise as the server user,
+reachable remotely over HTTP with no authentication.
+
 Credentials (LLM API keys, cloud credentials, database passwords) are disclosed via environment
-variables; files (~/.ssh/id_rsa, .env, source code) are readable; subprocess spawning and
-network egress are possible. The server account's docker/libvirt/kvm group membership enables
-container and VM escape.
+variables. Files (~/.ssh/id_rsa, .env, source code) are readable. Subprocess spawning and
+network egress are possible. If the server account has docker/libvirt/kvm group membership,
+container and VM escape is possible (deployment-specific).
+
 Severity: Critical (CVSS 3.1 9.8, AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H).
+
+- AV:N: The streamable-HTTP transport is network-accessible (binds to 0.0.0.0:8000 by default).
+- AC:L: No complexity — a single HTTP POST to /mcp with tools/call invokes run_python_code.
+- PR:N: No authentication or privileges required — the HTTP transport accepts all requests.
+- UI:N: No user interaction during exploitation — the attacker sends HTTP requests directly.
+- S:U: Scope unchanged — the vulnerable component (MCP server process) and impacted component
+  (the host it runs on) are the same authority.
+- C:H/I:H/A:H: Full confidentiality, integrity, and availability impact on the host.
 ```
 
 ## References
@@ -69,6 +83,7 @@ https://github.com/yzfly/mcp-python-interpreter
 https://pypi.org/project/mcp-python-interpreter/
 No GitHub advisory possible: private vulnerability reporting is disabled on the repository;
 no SECURITY.md exists.
+Vendor contact: ethereal_ai@hotmail.com (pyproject.toml authors[0].email)
 Reporter bundle: https://github.com/Teycir/mcp-python-interpreter-cve (private)
 ```
 
@@ -76,38 +91,53 @@ Reporter bundle: https://github.com/Teycir/mcp-python-interpreter-cve (private)
 
 ```
 1. pip install mcp-python-interpreter==1.2.5
-2. Start the MCP server on stdio, or import run_python_code from
-   mcp_python_interpreter.server and call it directly.
-3. Supply code such as:
-   import os, subprocess
-   print(dict(os.environ))
-   print(os.access("/etc/passwd", os.R_OK))
-   print(subprocess.check_output(["id"]).decode())
-4. Observe environment variables, file readability, and command output returned as the tool
-   result — code executed in the server process.
+2. Start the server with HTTP transport:
+   MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=8000 \
+     python3 -m mcp_python_interpreter.main
+3. From any machine that can reach port 8000, send HTTP POST to http://<host>:8000/mcp:
+   a) initialize: {"jsonrpc":"2.0","id":1,"method":"initialize",
+      "params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"a","version":"1"}}}
+   b) tools/list: {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+   c) tools/call run_python_code:
+      {"jsonrpc":"2.0","id":3,"method":"tools/call",
+       "params":{"name":"run_python_code","arguments":{"code":"__import__('subprocess').check_output(['id']).decode().strip()","execution_mode":"inline"}}}
+4. Observe uid=... gid=... groups=... returned as the tool result — code executed remotely
+   on the server host with no authentication.
 ```
+
+See `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v3.py` for a complete, self-checking
+reproduction script.
 
 ## Vendor contact
 
 ```
-No private reporting channel exists: no SECURITY.md, private vulnerability reporting disabled
-on the repository, and no published security contact email. No vendor notification attempted;
-this is submitted as CNA of last resort.
+Vendor contact email found in pyproject.toml: ethereal_ai@hotmail.com.
+Vendor notification will be attempted via this email before CNA submission.
+No SECURITY.md exists; private vulnerability reporting is disabled on the repository.
+If no response is received, this is submitted as CNA of last resort.
 ```
 
 ## Disclosure timeline
 
 ```
 2026-11-27  vulnerability identified in source and reproduced live against local v1.2.5 install
-2026-11-27  this CVE submission
+            (stdio transport, 4/4 vectors PASS)
+2026-11-27  vulnerability reproduced over HTTP streamable transport (6/6 critical vectors PASS)
+2026-11-27  vendor contact identified (ethereal_ai@hotmail.com in pyproject.toml)
+2026-11-27  this CVE submission (vendor notification pending)
 ```
 
 ## Notes for the reviewer
 
 ```
-The upstream repository has no security contact and no private reporting channel. The
-vulnerability is in the documented default behavior of the run_python_code MCP tool and is
-present in the latest release v1.2.5. Assignment as CNA of last resort is requested.
+The vulnerability is reachable remotely over HTTP with no authentication. The streamable-http
+transport binds to 0.0.0.0:8000 by default. The run_python_code tool executes arbitrary Python
+via eval()/exec() with full __builtins__, no sandbox, no allowlist, no timeout. This is a
+genuine security boundary violation: an unauthenticated network attacker achieves remote code
+execution on the host.
+
+Vendor contact exists (ethereal_ai@hotmail.com) and notification will be attempted before
+CNA submission. If no response is received, assignment as CNA of last resort is requested.
 ```
 
 ## After submitting
