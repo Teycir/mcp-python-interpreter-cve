@@ -1,0 +1,55 @@
+# Vendor notice — mcp-python-interpreter (template, not sent)
+
+> This is a draft notice prepared for sending once a vendor contact channel is established.
+> No notice has been sent; no private reporting channel exists on the repository.
+
+To: yzfly (security contact — not yet located)
+Subject: SECURITY: mcp-python-interpreter v1.2.5 — code injection / RCE via run_python_code (CWE-94)
+
+Dear maintainer,
+
+I am writing to report a critical vulnerability in mcp-python-interpreter (PyPI package,
+latest release v1.2.5).
+
+## Summary
+
+The MCP tool run_python_code(code: str) executes user-supplied Python text in the server
+process via eval() and exec() with __builtins__ fully exposed (server.py:66, 101-107). There
+is no sandbox, no restricted builtins, no allowlist, and no timeout for inline mode. Any MCP
+client or agent that can invoke run_python_code achieves arbitrary code execution on the host
+as the server user.
+
+I verified this against a local v1.2.5 install: environment variables were disclosed,
+/etc/passwd was readable, and command execution succeeded — all via read-only PoCs against
+localhost. No third-party systems were contacted and no data was exfiltrated.
+
+## Affected versions
+
+v1.2.5 and all earlier versions. The code path is the documented default behavior and is
+present in every release.
+
+## Severity
+
+Critical — CVSS 3.1 9.8 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H). CWE-94 (Code Injection),
+CWE-522 (Insufficiently Protected Credentials), CWE-73 (External Control of File Name or Path).
+
+## Recommended fix
+
+1. Remove in-process eval()/exec() of user input.
+2. If code execution is required, run it in an isolated sandbox (container / VM / restricted
+   subprocess) with a reduced __builtins__, an AST allowlist, resource limits, and a hard
+   timeout.
+3. Drop unnecessary supplementary groups (sudo, docker, libvirt, kvm) from the server account.
+
+## Disclosure
+
+Because no security contact or private reporting channel exists on the repository, I am
+preparing a CNA submission (VulnCheck / VulDB / MITRE CVE form) as CNA of last resort. I
+intend to follow a 90-day coordinated disclosure timeline once a contact channel is available
+or a CVE is assigned.
+
+Please let me know the best address for security reports so I can share the full advisory
+bundle (reproducible PoC, evidence, and fix recommendations) directly.
+
+Thank you,
+Teycir (github.com/Teycir)
