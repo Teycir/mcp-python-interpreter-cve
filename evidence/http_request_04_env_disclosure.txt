@@ -1,0 +1,7 @@
+POST /mcp HTTP/1.1
+Host: 127.0.0.1:8000
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Content-Length: 266
+
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"run_python_code","arguments":{"code":"__import__('os').environ.get('HOME','')+'||'+__import__('os').environ.get('USER','')+'||'+__import__('os').environ.get('PATH','')[:40]","execution_mode":"inline"}}}

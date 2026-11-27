@@ -45,8 +45,8 @@ CWE-522 (Insufficiently Protected Credentials), CWE-73 (External Control of File
 
 Because no security contact or private reporting channel exists on the repository, I am
 preparing a CNA submission (VulnCheck / VulDB / MITRE CVE form) as CNA of last resort. I
-intend to follow a 90-day coordinated disclosure timeline once a contact channel is available
-or a CVE is assigned.
+intend to follow a coordinated disclosure process once a contact channel is available
+or a CVE is assigned. No fixed deadline is stated.
 
 Please let me know the best address for security reports so I can share the full advisory
 bundle (reproducible PoC, evidence, and fix recommendations) directly.

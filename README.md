@@ -10,12 +10,12 @@ reachable remotely when the HTTP transport is explicitly enabled.
 |---|---|
 | Package | `mcp-python-interpreter` (PyPI) |
 | Source | `github.com/yzfly/mcp-python-interpreter` |
-| Audited | v1.2.5, commit `0e7b72b` (2026-11-27) |
+| Audited | v1.2.5, commit `0e7b72b901bab9a245865e0e334d4e8c6bee1699` (2026-11-27) |
 | Affected | v1.2.5 (latest release at time of report) |
 | Fixed in | none — upstream has not responded |
 | Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
 | Severity | Underlying code injection exists in stdio (default transport, local-only) — not scored separately as a remote vulnerability |
-| CWE | CWE-94 |
+| CWE | CWE-94 (Improper Control of Generation of Code) — primary; CWE-306 (Improper Authentication for Critical Function) — secondary |
 | CVE | none assigned yet — submission in progress |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
 | Vendor contact | ethereal_ai@hotmail.com (author email in pyproject.toml) |
@@ -71,17 +71,17 @@ bash cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh
 ```
 
 Expected: all 6 critical confirmation vectors PASS (HTTP reachable, initialize over HTTP,
-tool exposure, RCE, env disclosure, file read) and exit code 0.
+tool exposure, RCE, env disclosure, file access) and exit code 0.
 
 **Remote accessibility:** The proof was verified from an isolated Docker container
-(separate network namespace) connecting to the host's `0.0.0.0:8000`, confirming the
+(separate network namespace) connecting to the target container's IP, confirming the
 vulnerability is reachable from a different network context.
 
 Full working PoCs:
 - `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` — end-to-end through MCP streamable-HTTP (6 critical vectors, definitive, network-separated Docker containers)
 - `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` — Python version of the same PoC
 - `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (4 vectors)
-- `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env, `/etc/passwd`, groups)
+- `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env disclosure, `/etc/passwd` access, group list)
 - `cve-submission/pocs/yzfly_code_injection_cwe94.py` — base RCE PoC
 
 All read-only: no data exfiltration, no host modification, no network egress beyond the
@@ -120,10 +120,10 @@ Docker network between containers.
 | `cve-submission/attack-path-simple.md` | Plain-language attack narrative |
 | `cve-submission/attacker-cost.md` | Attacker economics and triage context |
 | `cve-submission/MANIFEST.txt` | sha256 of the submission pack |
-| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | Definitive end-to-end PoC v4: MCP streamable-HTTP handshake + tools/call → code injection via eval()+exec(), 6 critical confirmation vectors (HTTP reachable, initialize, tool exposure, RCE, env disclosure, file read), PASS/FAIL self-check, network-separated Docker containers |
+| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | Definitive end-to-end PoC v4.1: MCP streamable-HTTP handshake + tools/call → code injection via eval()+exec(), 6 critical confirmation vectors (HTTP reachable, initialize, tool exposure, RCE, env disclosure, file access), PASS/FAIL self-check, network-separated Docker containers |
 | `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` | Python version of the same PoC |
 | `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | End-to-end through MCP stdio (4 vectors) |
-| `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` read, group list) |
+| `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` access, group list) |
 | `cve-submission/pocs/yzfly_code_injection_cwe94.py` | Base RCE PoC |
 | `report_20261127_212639.md` | Full assessment report |
 
@@ -136,5 +136,5 @@ vendor response received. This bundle is prepared for submission to a CNA (VulnC
 VulDB / MITRE CVE form). Vendor notification will be retried via the listed email before
 CNA submission. No third-party systems were contacted; all verification used read-only PoCs
 against a local install with dummy data only. Remote accessibility was verified from an
-isolated Docker container connecting to the host's loopback interface (simulating a separate
-network context).
+isolated Docker container connecting to the target container's IP, confirming the
+vulnerability is reachable from a different network context.

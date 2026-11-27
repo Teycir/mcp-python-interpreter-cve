@@ -42,5 +42,5 @@ Expected: `uid=... gid=... groups=...` in the tool result.
 ## 5. Disclosure
 
 No vendor contact channel exists (no SECURITY.md, private reporting disabled). Submit to a
-CNA (VulnCheck / VulDB / MITRE CVE form) as CNA of last resort; 90-day coordinated disclosure
-once a CVE is assigned or a contact channel is established.
+CNA (VulnCheck / VulDB / MITRE CVE form) as CNA of last resort; coordinated disclosure
+once a CVE is assigned or a contact channel is established. No fixed deadline is stated to the vendor.

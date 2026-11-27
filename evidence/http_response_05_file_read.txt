@@ -1,0 +1,4 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"Execution in session 'default' (inline mode):\n\n--- Output ---\nexists=True,readable=True,size=839\n"}],"structuredContent":{"result":"Execution in session 'default' (inline mode):\n\n--- Output ---\nexists=True,readable=True,size=839\n"},"isError":false}}

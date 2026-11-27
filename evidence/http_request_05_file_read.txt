@@ -1,0 +1,7 @@
+POST /mcp HTTP/1.1
+Host: 127.0.0.1:8000
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Content-Length: 294
+
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"run_python_code","arguments":{"code":"import os; p='/etc/passwd'; print('exists=%s,readable=%s,size=%s' % (os.path.exists(p), os.access(p, os.R_OK), os.path.getsize(p) if os.path.exists(p) else None))","execution_mode":"inline"}}}

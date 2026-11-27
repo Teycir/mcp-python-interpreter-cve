@@ -1,0 +1,4 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"Execution in session 'default' (inline mode):\n\n--- Output ---\n'/root||||/usr/local/bin:/usr/local/sbin:/usr/loca'\n"}],"structuredContent":{"result":"Execution in session 'default' (inline mode):\n\n--- Output ---\n'/root||||/usr/local/bin:/usr/local/sbin:/usr/loca'\n"},"isError":false}}

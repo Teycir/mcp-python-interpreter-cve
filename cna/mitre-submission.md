@@ -32,6 +32,7 @@ v1.2.5 and binds to 0.0.0.0:8000 by default when enabled via MCP_TRANSPORT=strea
 
 ```
 CWE-94: Improper Control of Generation of Code ("Code Injection")
+CWE-306: Improper Authentication for Critical Function (secondary)
 ```
 
 ## Description
@@ -71,7 +72,7 @@ enabled and network-exposed.
 ## Impact
 
 ```
-Arbitrary code execution in the MCP server process = full host compromise as the server user,
+Arbitrary code execution in the MCP server process as the server user,
 reachable remotely over HTTP with no authentication when the streamable-http transport is
 enabled and bound to a network-reachable interface.
 
