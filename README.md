@@ -16,7 +16,7 @@ server process — full host compromise as the server user.
 | CWE | CWE-94, CWE-522, CWE-73, CWE-672 |
 | CVE | none assigned yet — submission in progress |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
-| Status | Unfixed; no CVE/GHSA exists for this package; ready for CNA submission |
+| Status | Unfixed; no CVE/GHSA exists for this package; ready for CNA submission. Hardened end-to-end PoC verified through the real MCP stdio transport (4/4 vectors PASS). |
 
 ## Issue
 
@@ -34,19 +34,35 @@ and VM escape surface.
 
 ## Reproduce
 
+### Direct (in-process)
+
 1. Install the package:
    ```
    pip install mcp-python-interpreter==1.2.5
    ```
-2. Start an MCP client (or call the tool directly through the MCP server stdio transport).
-3. Call `run_python_code` with:
-   ```
-   __import__('subprocess').check_output(['id']).decode().strip()
-   ```
-4. Observe `uid=... gid=... groups=...` returned as the tool result — code executed in-process.
+2. Import and call `run_python_code(code=..., execution_mode="inline")` directly, or start
+the MCP server on stdio and invoke the tool via `tools/call`.
+3. Observe code executing in the server process.
 
-Full working PoC: `cve-submission/pocs/yzfly_severe_code_injection.py` (verified live against
-the installed package; reads env, reads `/etc/passwd`, and lists groups — all read-only).
+### End-to-end through the real MCP stdio transport (definitive)
+
+Run the hardened proof, which starts the server as a subprocess, performs the MCP
+initialize handshake, lists tools, and invokes `run_python_code` via `tools/call`:
+
+```
+python3 cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py
+```
+
+Expected: all 4 confirmation vectors PASS (RCE, env disclosure, file read, group escape
+surface) and exit code 0.
+
+Full working PoCs:
+- `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (4 vectors)
+- `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env, `/etc/passwd`, groups)
+- `cve-submission/pocs/yzfly_code_injection_cwe94.py` — base RCE PoC
+
+All read-only: no data exfiltration, no host modification, no network egress beyond the
+local stdio pipe.
 
 ## Scope
 
@@ -76,7 +92,8 @@ Run untrusted code only in an isolated sandbox:
 | `cve-submission/attack-path-simple.md` | Plain-language attack narrative |
 | `cve-submission/attacker-cost.md` | Attacker economics and triage context |
 | `cve-submission/MANIFEST.txt` | sha256 of the submission pack |
-| `cve-submission/pocs/yzfly_severe_code_injection.py` | Live PoC (env disclosure, `/etc/passwd` read, group list) |
+| `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | Definitive end-to-end PoC: MCP stdio handshake + tools/call → code injection via eval()+exec(), 4 independent confirmation vectors (RCE, env disclosure, file read, group escape surface), PASS/FAIL self-check |
+| `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` read, group list) |
 | `report_20261127_212639.md` | Full assessment report |
 
 ## Disclosure
