@@ -53,11 +53,12 @@ initialize handshake, lists tools, and invokes `run_python_code` via `tools/call
 python3 cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py
 ```
 
-Expected: all 4 confirmation vectors PASS (RCE, env disclosure, file read, group escape
-surface) and exit code 0.
+Expected: all critical confirmation vectors PASS (RCE, env disclosure, file read, group
+escape surface, mitigation-ineffective) and exit code 0. Additional vectors confirm
+cloud credential readability, Docker socket reachability, and SSH key readability.
 
 Full working PoCs:
-- `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (4 vectors)
+- `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (9 vectors, definitive)
 - `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env, `/etc/passwd`, groups)
 - `cve-submission/pocs/yzfly_code_injection_cwe94.py` — base RCE PoC
 
@@ -92,7 +93,7 @@ Run untrusted code only in an isolated sandbox:
 | `cve-submission/attack-path-simple.md` | Plain-language attack narrative |
 | `cve-submission/attacker-cost.md` | Attacker economics and triage context |
 | `cve-submission/MANIFEST.txt` | sha256 of the submission pack |
-| `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | Definitive end-to-end PoC: MCP stdio handshake + tools/call → code injection via eval()+exec(), 4 independent confirmation vectors (RCE, env disclosure, file read, group escape surface), PASS/FAIL self-check |
+| `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | Definitive end-to-end PoC v2: MCP stdio handshake + tools/call → code injection via eval()+exec(), 9 confirmation vectors (RCE, env disclosure, file read, SSH key, cloud creds, Docker socket, group escape surface, mitigation-ineffective), PASS/FAIL self-check |
 | `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` read, group list) |
 | `report_20261127_212639.md` | Full assessment report |
 
