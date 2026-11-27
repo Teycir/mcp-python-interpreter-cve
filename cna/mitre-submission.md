@@ -72,8 +72,8 @@ enabled and network-exposed.
 
 ```
 Arbitrary code execution in the MCP server process = full host compromise as the server user,
-reachable remotely over HTTP with no authentication when the streamable-http transport is
-enabled and bound to a network-reachable interface.
+reachable remotely over HTTP with no authentication when the HTTP transport is enabled
+and bound to a network-reachable interface.
 
 Credentials (LLM API keys, cloud credentials, database passwords) are disclosed via environment
 variables. Files (~/.ssh/id_rsa, .env, source code) are readable. Subprocess spawning and
