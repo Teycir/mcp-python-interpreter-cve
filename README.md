@@ -38,6 +38,12 @@ The default transport is **stdio** (local only). The HTTP transport is **opt-in*
 `MCP_TRANSPORT=streamable-http`. When enabled with the default bind `0.0.0.0:8000` (upstream default, `main.py:50` — verbatim source in `evidence/upstream_defaults_v1.2.5.txt`), the
 code-execution sink is reachable remotely with no authentication.
 
+**Vendor deployment default:** the upstream `Dockerfile` (@ `0e7b72b`, verbatim in
+`evidence/upstream_dockerfile_v1.2.5.txt`) ships an image defaulting to
+`MCP_TRANSPORT=streamable-http`, `MCP_HOST=0.0.0.0`, `EXPOSE 8000` for bifrost
+MCP-registry compatibility — and sets `MCP_DISABLE_DNS_REBINDING_PROTECTION=true`.
+For container deployments the unauthenticated exposure is the shipping default.
+
 ## Host-header validation (partial defense)
 
 The MCP SDK ships a transport-security layer that validates Host headers. Testing confirmed:
@@ -143,6 +149,7 @@ Docker network between containers.
 | `cve-submission/pocs/yzfly_code_injection_cwe94.py` | Base RCE PoC |
 | `REPRODUCE.md` | Complete reproduction environment: Docker setup, pinned commit, dependency inventory (`mcp>=1.8.0,<3` only + stdlib), expected output, known limitations |
 | `report_20261127_212639.md` | Full assessment report |
+| `evidence/upstream_dockerfile_v1.2.5.txt` | Verbatim upstream `Dockerfile` @ `0e7b72b`: image defaults to streamable-http on `0.0.0.0:8000`, `EXPOSE 8000`, `MCP_DISABLE_DNS_REBINDING_PROTECTION=true` |
 | `evidence/upstream_defaults_v1.2.5.txt` | Verbatim upstream source at pinned commit `0e7b72b`: transport default `stdio`, bind default `0.0.0.0:8000` (`main.py:35,50`), dependency spec |
 | `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128d.txt` run log — banner `HARDENED PROOF v4`, records the exact PoC sha256 matching the distributed script, image digest `python@sha256:191083cd…`, Python 3.12.16, pip freeze, target log tail. Older transcripts archived under `evidence/archive/` (superseded labels/provenance) and `capture_http_traffic.*` capture scripts |
 
