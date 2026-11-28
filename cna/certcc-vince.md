@@ -9,7 +9,7 @@ text via eval()/exec() with full __builtins__ (intended feature); the vulnerabil
 
 ## Product
 
-mcp-python-interpreter, v1.2.5 and all earlier versions
+mcp-python-interpreter, v1.2.5 (verified at commit `0e7b72b`); earlier releases not individually verified
 
 ## Impact
 

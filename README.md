@@ -4,7 +4,8 @@
 code in the server process via `eval()` + `exec()` with full `__builtins__`, no sandbox, no
 allowlist, no timeout. The server also offers a `streamable-http` transport bound to
 `0.0.0.0:8000` by default with **no authentication**, making the code-injection sink
-reachable remotely when the HTTP transport is explicitly enabled.
+reachable remotely when the HTTP transport is explicitly enabled (upstream default
+verified at commit `0e7b72b` / v1.2.5, `main.py:50`).
 
 | | |
 |---|---|
@@ -30,7 +31,7 @@ tool. In the default `execution_mode="inline"`, `ReplSession.execute()` (lines 1
 library. No sandbox, no restricted builtins, no allowlist, no timeout for inline mode.
 
 `mcp_python_interpreter/main.py:35-104` — when `MCP_TRANSPORT=streamable-http`, the server
-binds to `MCP_HOST:MCP_PORT` (default `0.0.0.0:8000`) with no authentication. No token,
+binds to `MCP_HOST:MCP_PORT` (default `0.0.0.0:8000`, `main.py:50` @ `0e7b72b`) with no authentication. No token,
 API key, or access control is required to invoke any tool.
 
 The default transport is **stdio** (local only). The HTTP transport is **opt-in** via
@@ -97,8 +98,8 @@ Docker network between containers.
 
 ## Scope
 
-- **Affected:** v1.2.5 and all earlier releases — the `eval`/`exec` path is present in every
-  version and is the documented, default behavior.
+- **Affected:** v1.2.5 verified at commit `0e7b72b`; earlier releases not individually
+  audited — the `eval`/`exec` path appears longstanding and is the documented default behavior.
 - **Not a missing-feature issue:** `run_python_code` executing Python is the product's
   intended function; the vulnerability is that the opt-in HTTP transport exposes this
   critical function with **no authentication** and a default `0.0.0.0` bind
@@ -139,7 +140,7 @@ Docker network between containers.
 | `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` access, group list) |
 | `cve-submission/pocs/yzfly_code_injection_cwe94.py` | Base RCE PoC |
 | `report_20261127_212639.md` | Full assessment report |
-| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128.txt` run log and `capture_http_traffic.*` capture scripts |
+| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128b.txt` run log (supersedes `verified_run_v4sh_20261128.txt`, which predates the CWE-306 relabeling) and `capture_http_traffic.*` capture scripts |
 
 ## Evidence limitations
 

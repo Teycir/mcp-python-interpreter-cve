@@ -9,7 +9,7 @@ mcp-python-interpreter (PyPI), GitHub: yzfly/mcp-python-interpreter
 
 ## Version
 
-v1.2.5 (latest release) and all earlier versions
+v1.2.5 (latest release, verified at commit `0e7b72b`); earlier releases not individually verified
 
 ## Vulnerability type
 

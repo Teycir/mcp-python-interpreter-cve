@@ -22,7 +22,7 @@ No SECURITY.md and no GitHub private vulnerability reporting channel on the repo
 ## Version
 
 ```
-v1.2.5 (latest release at time of report, 2026-11-01) and all earlier versions.
+v1.2.5 (latest release at time of report, 2026-11-01; verified at commit `0e7b72b`). Earlier releases not individually verified.
 The eval()/exec() code path is present in every release and is the documented default behavior
 (execution_mode="inline"). The streamable-http transport with no authentication is present in
 v1.2.5 and binds to 0.0.0.0:8000 by default when enabled via MCP_TRANSPORT=streamable-http.
@@ -31,8 +31,7 @@ v1.2.5 and binds to 0.0.0.0:8000 by default when enabled via MCP_TRANSPORT=strea
 ## Vulnerability type
 
 ```
-CWE-306: Improper Authentication for Critical Function (primary); CWE-94: Improper Control of Generation of Code (execution mechanism); CWE-862: Missing Authorization (secondary)
-CWE-306: Improper Authentication for Critical Function (secondary)
+CWE-306: Improper Authentication for Critical Function (primary); CWE-862: Missing Authorization (possible alternative); CWE-94: Improper Control of Generation of Code (execution mechanism, not the root defect)
 ```
 
 ## Description
@@ -120,7 +119,7 @@ Reporter bundle: https://github.com/Teycir/mcp-python-interpreter-cve (private)
 
 See `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` for a complete, self-checking
 reproduction script that was verified from an isolated Docker container (separate network
-namespace) connecting to the host's 0.0.0.0:8000.
+namespace) connecting to the target container's bridge-network IP.
 
 ## Vendor contact
 

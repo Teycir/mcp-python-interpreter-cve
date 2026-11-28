@@ -25,13 +25,12 @@ localhost. No third-party systems were contacted and no data was exfiltrated.
 
 ## Affected versions
 
-v1.2.5 and all earlier versions. The code path is the documented default behavior and is
-present in every release.
+v1.2.5 (verified at commit `0e7b72b`); earlier releases not individually verified. The
+code path is the documented default behavior.
 
 ## Severity
 
-Critical (proposed) — CVSS 3.1 9.8 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H), applicable when the opt-in streamable-http transport is enabled and network-reachable. CWE-306 (Improper Authentication for Critical Function) primary; CWE-94 (code injection mechanism) secondary;
-CWE-522 (Insufficiently Protected Credentials), CWE-73 (External Control of File Name or Path).
+Critical (proposed) — CVSS 3.1 9.8 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H), applicable when the opt-in streamable-http transport is enabled and network-reachable. CWE-306 (Improper Authentication for Critical Function) primary; CWE-862 (Missing Authorization) possible alternative; CWE-94 (code injection mechanism) secondary.
 
 ## Recommended fix
 
@@ -43,10 +42,10 @@ CWE-522 (Insufficiently Protected Credentials), CWE-73 (External Control of File
 
 ## Disclosure
 
-Because no dedicated security contact or private reporting channel exists on the repository, I am
-preparing a CNA submission (VulnCheck / VulDB / MITRE CVE form) as CNA of last resort. I
-intend to follow a coordinated disclosure process once a contact channel is available
-or a CVE is assigned. No fixed deadline is stated.
+A vendor email (ethereal_ai@hotmail.com, from pyproject.toml) is identified, but no
+dedicated security contact or private reporting channel exists and notification could not
+be delivered from this environment (no SMTP). I am preparing a CNA submission
+(VulnCheck / VulDB / MITRE CVE form). No fixed deadline is stated.
 
 Please let me know the best address for security reports so I can share the full advisory
 bundle (reproducible PoC, evidence, and fix recommendations) directly.

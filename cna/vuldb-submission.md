@@ -12,7 +12,7 @@ mcp-python-interpreter (PyPI)
 
 ## Version
 
-v1.2.5 (latest), all earlier versions affected
+v1.2.5 (latest, verified at commit `0e7b72b`); earlier releases not individually verified
 
 ## Vulnerability class
 
