@@ -110,8 +110,9 @@ Docker network between containers.
   `save_as` path checks (`server.py:140-149`); it does **not** protect the inline
   `eval()`/`exec()` code path (`server.py:573-606`) and does **not** add authentication to
   the HTTP transport.
-- **Transport exposure:** `streamable-http` (and `sse`) bind to `0.0.0.0:8000` by default
-  with no authentication. `stdio` transport is local-only.
+- **Transport exposure:** `streamable-http` binds to `0.0.0.0:8000` by default
+  with no authentication (`sse` shares the same transport code path but was not
+  separately tested). `stdio` transport is local-only.
 
 ## Fix
 
@@ -142,7 +143,7 @@ Docker network between containers.
 | `REPRODUCE.md` | Complete reproduction environment: Docker setup, pinned commit, dependency inventory (`mcp>=1.8.0,<3` only + stdlib), expected output, known limitations |
 | `report_20261127_212639.md` | Full assessment report |
 | `evidence/upstream_defaults_v1.2.5.txt` | Verbatim upstream source at pinned commit `0e7b72b`: transport default `stdio`, bind default `0.0.0.0:8000` (`main.py:35,50`), dependency spec |
-| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128c.txt` run log — banner `HARDENED PROOF v4`, records PoC sha256 `ad42968a…`, image digest `python@sha256:191083cd…`, Python 3.12.16, target log tail (supersedes `…b.txt`/`…20261128.txt`, which predate relabeling; note: transcript's script hash predates a cosmetic pip-freeze logging addition) and `capture_http_traffic.*` capture scripts |
+| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128d.txt` run log — banner `HARDENED PROOF v4`, records the exact PoC sha256 matching the distributed script, image digest `python@sha256:191083cd…`, Python 3.12.16, pip freeze, target log tail. Older transcripts archived under `evidence/archive/` (superseded labels/provenance) and `capture_http_traffic.*` capture scripts |
 
 ## Evidence limitations
 

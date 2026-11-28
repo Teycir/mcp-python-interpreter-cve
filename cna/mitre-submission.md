@@ -55,7 +55,7 @@ Reproduced on v1.2.5:
 - Performed MCP initialize handshake over HTTP (no auth)
 - Listed tools over HTTP (no auth)
 - Invoked run_python_code over HTTP via tools/call — arbitrary code executed
-- Environment variables, /etc/passwd, and group membership all accessible over HTTP
+- Environment variables disclosed over HTTP; /etc/passwd metadata (exists/readable/size) verified; file content and group-membership impact inferred, not captured
 
 Host-header validation exists but has gaps: Host headers with port numbers (e.g.
 "127.0.0.1:8000") and missing Host headers are accepted; Host headers without port or with

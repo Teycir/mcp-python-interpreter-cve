@@ -29,7 +29,7 @@ Expected: `uid=... gid=... groups=...` in the tool result.
 ## 3. Demonstrate impact (read-only, local only)
 
 - Environment disclosure: `print(dict(os.environ))` → API keys, tokens.
-- File read: `os.access("/etc/passwd", os.R_OK)` and `os.path.getsize("/etc/passwd")`.
+- File metadata check: `os.path.exists`, `os.access(..., R_OK)`, `os.path.getsize` on `/etc/passwd` (existence/readability/size — not content).
 - Group enumeration: `os.getgroups()` → check for docker/kvm/libvirt/sudo.
 
 ## 4. Remediation guidance
