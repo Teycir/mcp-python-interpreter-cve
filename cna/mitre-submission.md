@@ -14,8 +14,7 @@ mcp-python-interpreter (PyPI package)
 ```
 yzfly — https://github.com/yzfly/mcp-python-interpreter
 Contact: ethereal_ai@hotmail.com (author email in pyproject.toml)
-Vendor notification: Email delivery attempted but could not be completed from this environment
-(no SMTP server configured). No vendor response received.
+Vendor notification **sent** 2026-11-28 01:11 UTC to ethereal_ai@hotmail.com with the full evidence bundle attached (sent copy: cna/vendor-notice-20261128T011131Z.eml). Awaiting vendor response; no response received yet.
 No SECURITY.md and no GitHub private vulnerability reporting channel on the repository.
 ```
 
@@ -62,8 +61,7 @@ Host-header validation exists but has gaps: Host headers with port numbers (e.g.
 domain names are rejected (421 Misdirected Request). Direct HTTP clients are not protected
 (the check matches the header string, not the peer address).
 
-Vendor contact: ethereal_ai@hotmail.com (author email in pyproject.toml). Vendor notification
-attempted but email delivery could not be completed (no SMTP server configured in this environment). No vendor response received.
+Vendor contact: ethereal_ai@hotmail.com (author email in pyproject.toml). Vendor notification **sent** 2026-11-28 01:11 UTC to ethereal_ai@hotmail.com with the full evidence bundle attached (sent copy: cna/vendor-notice-20261128T011131Z.eml). Awaiting vendor response; no response received yet.
 
 CVSS 3.1: 9.8 Critical (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H) when the HTTP transport is
 enabled and network-exposed.
@@ -123,8 +121,7 @@ namespace) connecting to the target container's bridge-network IP.
 
 ```
 Vendor contact email found in pyproject.toml: ethereal_ai@hotmail.com.
-Vendor notification attempted via email but could not be delivered (no SMTP server
-available in this environment). No vendor response received.
+Vendor notification **sent** 2026-11-28 01:11 UTC to ethereal_ai@hotmail.com with the full evidence bundle attached (sent copy: cna/vendor-notice-20261128T011131Z.eml). Awaiting vendor response; no response received yet.
 No SECURITY.md exists; private vulnerability reporting is disabled on the repository.
 If no response is received, this is submitted as CNA of last resort.
 ```
@@ -140,8 +137,9 @@ If no response is received, this is submitted as CNA of last resort.
 2026-11-27  vendor notification attempted via email but could not be delivered
 2026-11-28  vendor Dockerfile @ 0e7b72b built and attacked with zero env overrides —
             unauthenticated RCE confirmed (PASS 8/8), evidence archived
-2026-11-28  this CVE submission (vendor notification still undelivered — no SMTP in
-            authoring environment; send attempted manually is pending)
+2026-11-28  vendor notification SENT to ethereal_ai@hotmail.com via ProtonMail
+            (Message-ID archived in cna/contact-log.md; copy: cna/vendor-notice-20261128T011131Z.eml)
+2026-11-28  this CVE submission
 ```
 
 ## Notes for the reviewer
@@ -156,8 +154,8 @@ violation: an unauthenticated network attacker achieves remote code execution in
 Host-header validation exists but has gaps: Host headers with port numbers and missing
 Host headers are accepted; direct HTTP clients satisfy it trivially.
 
-Vendor contact exists (ethereal_ai@hotmail.com) but email delivery could not be completed.
-Vendor notification will be retried before CNA submission. If no response is received,
+Vendor contact exists (ethereal_ai@hotmail.com); notification was sent 2026-11-28 with the
+evidence bundle attached. If no response is received within a reasonable window,
 assignment as CNA of last resort is requested.
 ```
 

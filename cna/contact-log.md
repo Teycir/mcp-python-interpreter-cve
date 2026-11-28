@@ -15,13 +15,12 @@ Target: `yzfly/mcp-python-interpreter` (PyPI `mcp-python-interpreter`, latest re
 | Date (UTC) | Channel | Address / URL | Result |
 |---|---|---|---|
 | 2026-11-27 | Email (author) | ethereal_ai@hotmail.com | Attempted but could not be delivered — no SMTP server configured in this environment. Email client (sendmail/mail) failed: `open /etc/postfix/main.cf: No such file or directory`. |
+| 2026-11-28 01:11 UTC | Email (author) | ethereal_ai@hotmail.com | **SENT** by reporter via ProtonMail web client. Message-ID `<CrwbjuKKLvJbXwvikM5WnW1H8iqzYGDAyY67ZFGmfRYWyCPkZ8E-9TZBCYDMKRXUPSji7-61XpBgnXU8_eKL86C8jyZXryisL17XVRSSQQY=@protonmail.com>`. Attachment: `mcp-python-interpreter-cve-v4.11.zip` (full evidence bundle). Sent copy archived verbatim: `cna/vendor-notice-20261128T011131Z.eml`. Awaiting vendor response. |
 | — | GitHub private vulnerability reporting | https://github.com/yzfly/mcp-python-interpreter/security/advisories | Not available — private reporting disabled on the repository |
 | — | SECURITY.md | https://github.com/yzfly/mcp-python-interpreter/blob/main/SECURITY.md | Does not exist |
 
 ## Conclusion
 
-A vendor contact email exists in pyproject.toml (`ethereal_ai@hotmail.com`). Email delivery could not be completed from this environment due to missing SMTP infrastructure. No vendor response has been received.
+A vendor contact email exists in pyproject.toml (`ethereal_ai@hotmail.com`). Email delivery initially failed from the authoring environment (no SMTP), but the notice was **successfully sent on 2026-11-28 01:11 UTC** via ProtonMail to `ethereal_ai@hotmail.com` with the full evidence bundle attached (see `cna/vendor-notice-20261128T011131Z.eml`). No vendor response has been received yet.
 
-Vendor notification will be retried via the listed email before CNA submission. If no response is received, this submission will proceed as CNA of last resort (VulnCheck / VulDB / MITRE CVE form).
-
-No vendor notification has been successfully delivered. Do not describe this as vendor-reported or coordinated disclosure as already initiated.
+Vendor notification has been delivered. If no response is received within a reasonable window, this submission will proceed as CNA of last resort (VulnCheck / VulDB / MITRE CVE form). No fixed deadline is stated to the vendor.

@@ -28,6 +28,6 @@ environment variables returned as the tool result.
 
 ## Contact
 
-Vendor email identified (ethereal_ai@hotmail.com, pyproject.toml) but delivery could not be completed from this environment. Submitted as CNA of last resort.
+Vendor email identified (ethereal_ai@hotmail.com, pyproject.toml); notification sent 2026-11-28 with evidence bundle, awaiting response. Submitted as CNA of last resort.
 
 Reporter: Teycir (github.com/Teycir)

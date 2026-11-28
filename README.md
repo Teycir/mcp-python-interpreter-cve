@@ -171,11 +171,8 @@ preserve container logs, image digests, and raw HTTP dumps (e.g. `curl -v` or tc
 ## Disclosure
 
 Vendor contact: ethereal_ai@hotmail.com (author email in pyproject.toml). No `SECURITY.md`
-and no GitHub private vulnerability reporting exist on the repository. Email delivery was
-attempted but could not be completed from this environment (no SMTP server configured). No
-vendor response received. This bundle is prepared for submission to a CNA (VulnCheck /
-VulDB / MITRE CVE form). Vendor notification will be retried via the listed email before
-CNA submission. No third-party systems were contacted; all verification used read-only PoCs
+and no GitHub private vulnerability reporting exist on the repository. Vendor notification sent 2026-11-28 01:11 UTC to ethereal_ai@hotmail.com with the full evidence bundle attached; awaiting response, none received yet.
+This bundle is prepared for submission to a CNA (VulnCheck / VulDB / MITRE CVE form). No third-party systems were contacted; all verification used read-only PoCs
 against a local install with dummy data only. Remote accessibility was verified from an
 isolated Docker container connecting to the target container's IP, confirming the
 vulnerability is reachable from a different network context.
