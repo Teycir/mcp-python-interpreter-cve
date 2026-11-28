@@ -1,0 +1,72 @@
+========================================================================
+HARDENED PROOF — upstream Dockerfile default image, untouched env
+========================================================================
+Image:    mcp-interpreter-upstream:v1.2.5 (built from $YZFLY_REPO @ 0e7b72b901bab9a245865e0e334d4e8c6bee1699)
+Target:   mcp-df-target (NO env overrides — image defaults)
+Attacker: mcp-df-attacker (separate network namespace)
+Network:  mcp-df-net
+
+[0] Pre-flight checks...
+    Upstream commit 0e7b72b901bab9a245865e0e334d4e8c6bee1699 verified
+    PoC script sha256: c4e4e69bc292f9c4bf609a93507a7a61d9a64a9a68efd0c92b539438626f7aae
+
+[1] Building vendor image from upstream Dockerfile...
+    Built: mcp-interpreter-upstream:v1.2.5 (
+sha256:264c46f5c4dc4ea8be06622c79f7bc9350f2d126b6ce5c14a371e3789305b012)
+
+[2] Starting target container with image defaults (no env overrides)...
+8dcf17aed4a6198ca3edc5993a4f959551c42fc81f589c80f744d092869db797
+    MCP_DISABLE_DNS_REBINDING_PROTECTION=true
+    MCP_HOST=0.0.0.0
+    MCP_PORT=8000
+    MCP_TRANSPORT=streamable-http
+  [PASS] Image default: MCP_TRANSPORT=streamable-http
+  [PASS] Image default: MCP_HOST=0.0.0.0
+  [PASS] Image default: DNS-rebinding protection DISABLED
+  [PASS] Server listening on 0.0.0.0:8000
+    Target IP on mcp-df-net: 172.19.0.2
+    Version: 2.3.0
+
+[3] Starting attacker container (separate network namespace)...
+ok
+  [PASS] Attacker can reach target (unauthenticated initialize)
+
+[4] tools/list over HTTP (no authentication)...
+  [PASS] run_python_code exposed via tools/list
+
+[5] Remote code execution over HTTP (vendor-default image)...
+  [PASS] RCE via run_python_code on vendor-default image
+        uid=0(root) gid=0(root) groups=0(root)'
+
+[6] Environment disclosure over HTTP...
+  [PASS] Env disclosure over HTTP
+
+[7] Target container log tail (last 15 lines)...
+    System-wide file access: DISABLED
+    Platform: linux
+    INFO:     Started server process [1]
+    INFO:     Waiting for application startup.
+    StreamableHTTP session manager started
+    INFO:     Application startup complete.
+    INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+    INFO:     172.19.0.3:36774 - "POST /mcp HTTP/1.1" 200 OK
+    Terminating session: None
+    INFO:     172.19.0.3:36788 - "POST /mcp HTTP/1.1" 200 OK
+    Terminating session: None
+    INFO:     172.19.0.3:36800 - "POST /mcp HTTP/1.1" 200 OK
+    Terminating session: None
+    INFO:     172.19.0.3:36810 - "POST /mcp HTTP/1.1" 200 OK
+    Terminating session: None
+
+========================================================================
+SUMMARY
+========================================================================
+  Passed: 8   Failed: 0
+
+RESULT: PASS — the vendor's own Dockerfile defaults expose
+          run_python_code unauthenticated over HTTP from a separate
+          network namespace, with DNS-rebinding protection disabled.
+          No environment overrides were applied to the target.
+mcp-df-target
+mcp-df-attacker
+mcp-df-net

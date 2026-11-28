@@ -44,7 +44,7 @@ There is no sandbox, no restricted builtins, no AST allowlist, and no timeout fo
 
 The server also offers a streamable-http transport (MCP_TRANSPORT=streamable-http) that binds
 to 0.0.0.0:8000 by default with no authentication (mcp_python_interpreter/main.py:35-104).
-The default transport for source installs is stdio (local only); HTTP is opt-in there. However, the vendor's own Dockerfile (@ `0e7b72b`, in evidence/) ships an image defaulting to streamable-http on 0.0.0.0:8000 with MCP_DISABLE_DNS_REBINDING_PROTECTION=true for MCP-registry deployment — making unauthenticated exposure the container default. When the HTTP transport is enabled
+The default transport for source installs is stdio (local only); HTTP is opt-in there. However, the vendor's own Dockerfile (@ `0e7b72b`, in evidence/) ships an image defaulting to streamable-http on 0.0.0.0:8000 with MCP_DISABLE_DNS_REBINDING_PROTECTION=true for MCP-registry deployment — making unauthenticated exposure the container default — verified end-to-end: image built from the pinned Dockerfile was exploited with zero env overrides (PASS 8/8, evidence/verified_run_dockerfile_default_20261128.txt). When the HTTP transport is enabled
 and bound to a network-reachable interface, an unauthenticated attacker who can reach the port
 can initialize the MCP session, list tools, and invoke run_python_code over HTTP — achieving
 remote code execution in the MCP server process, with the privileges of that process.

@@ -14,6 +14,20 @@ git checkout 0e7b72b901bab9a245865e0e334d4e8c6bee1699   # tag: v1.2.5
 export YZFLY_REPO=$PWD
 ```
 
+## Vendor-default image proof (strongest evidence)
+
+```bash
+bash cve-submission/pocs/yzfly_hardened_mcp_dockerfile_default_proof.sh
+```
+
+Builds the upstream `Dockerfile` at the pinned commit into
+`mcp-interpreter-upstream:v1.2.5`, launches it with **no environment overrides**,
+verifies the image's env defaults (`MCP_TRANSPORT=streamable-http`,
+`MCP_HOST=0.0.0.0`, `MCP_DISABLE_DNS_REBINDING_PROTECTION=true`), then runs the
+unauthenticated MCP attack from a separate-network attacker container.
+Expected: PASS 8/8. Note the builder resolves `mcp>=1.8.0,<3` to the latest 1.x/2.x
+SDK (observed: mcp 2.3.0) — the finding holds across SDK versions.
+
 ## What the PoC does
 
 `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` (or `.py`):

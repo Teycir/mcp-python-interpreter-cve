@@ -42,7 +42,7 @@ code-execution sink is reachable remotely with no authentication.
 `evidence/upstream_dockerfile_v1.2.5.txt`) ships an image defaulting to
 `MCP_TRANSPORT=streamable-http`, `MCP_HOST=0.0.0.0`, `EXPOSE 8000` for bifrost
 MCP-registry compatibility — and sets `MCP_DISABLE_DNS_REBINDING_PROTECTION=true`.
-For container deployments the unauthenticated exposure is the shipping default.
+For container deployments the unauthenticated exposure is the shipping default — **verified end-to-end**: image built from the pinned Dockerfile exploited with zero env overrides (PASS 8/8, `evidence/verified_run_dockerfile_default_20261128.txt`).
 
 ## Host-header validation (partial defense)
 
@@ -94,6 +94,7 @@ Requires Docker; no KVM or host privileges needed.
 vulnerability is reachable from a different network context.
 
 Full working PoCs:
+- `cve-submission/pocs/yzfly_hardened_mcp_dockerfile_default_proof.sh` — **vendor-default image proof**: builds upstream Dockerfile @ pinned commit, attacks with zero env overrides (canonical for the deployment-default claim)
 - `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` — **canonical reproducer**: end-to-end through MCP streamable-HTTP (6 counted checks + reachability preflight, network-separated Docker containers, hash-matched transcript)
 - `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` — alternative implementation of the same PoC (no equivalent transcript)
 - `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (4 vectors)
@@ -142,6 +143,7 @@ Docker network between containers.
 | `cve-submission/attack-path-simple.md` | Plain-language attack narrative |
 | `cve-submission/attacker-cost.md` | Attacker economics and triage context |
 | `cve-submission/MANIFEST.txt` | sha256 of **all** repo files (except `.git/` and itself) — regenerate with `find . -type f ! -path './.git/*' ! -name MANIFEST.txt | sort | xargs sha256sum` from repo root, then prefix paths |
+| `cve-submission/pocs/yzfly_hardened_mcp_dockerfile_default_proof.sh` | Builds vendor Dockerfile @ `0e7b72b`, verifies image env defaults, unauthenticated RCE from separate container — PASS 8/8 |
 | `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | **Canonical reproducer** — end-to-end MCP streamable-HTTP PoC; 6 counted checks + reachability preflight; hash-matched run transcript in `evidence/` |
 | `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` | Alternative implementation (no equivalent transcript) |
 | `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | End-to-end through MCP stdio (4 vectors) |
@@ -151,7 +153,7 @@ Docker network between containers.
 | `report_20261127_212639.md` | Full assessment report |
 | `evidence/upstream_dockerfile_v1.2.5.txt` | Verbatim upstream `Dockerfile` @ `0e7b72b`: image defaults to streamable-http on `0.0.0.0:8000`, `EXPOSE 8000`, `MCP_DISABLE_DNS_REBINDING_PROTECTION=true` |
 | `evidence/upstream_defaults_v1.2.5.txt` | Verbatim upstream source at pinned commit `0e7b72b`: transport default `stdio`, bind default `0.0.0.0:8000` (`main.py:35,50`), dependency spec |
-| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128d.txt` run log — banner `HARDENED PROOF v4`, records the exact PoC sha256 matching the distributed script, image digest `python@sha256:191083cd…`, Python 3.12.16, pip freeze, target log tail. Older transcripts archived under `evidence/archive/` (superseded labels/provenance) and `capture_http_traffic.*` capture scripts |
+| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128d.txt` (v4 PoC) and `verified_run_dockerfile_default_20261128.txt` (vendor-default image, PASS 8/8) run logs — banner `HARDENED PROOF v4`, records the exact PoC sha256 matching the distributed script, image digest `python@sha256:191083cd…`, Python 3.12.16, pip freeze, target log tail. Older transcripts archived under `evidence/archive/` (superseded labels/provenance) and `capture_http_traffic.*` capture scripts |
 
 ## Evidence limitations
 
