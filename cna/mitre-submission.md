@@ -48,7 +48,7 @@ to 0.0.0.0:8000 by default with no authentication (mcp_python_interpreter/main.p
 The default transport is stdio (local only); HTTP is opt-in. When the HTTP transport is enabled
 and bound to a network-reachable interface, an unauthenticated attacker who can reach the port
 can initialize the MCP session, list tools, and invoke run_python_code over HTTP — achieving
-remote code execution on the server host as the server user.
+remote code execution in the MCP server process, with the privileges of that process.
 
 Reproduced on v1.2.5:
 - Started the server with MCP_TRANSPORT=streamable-http, MCP_HOST=0.0.0.0, MCP_PORT=8000
@@ -115,7 +115,7 @@ Reporter bundle: https://github.com/Teycir/mcp-python-interpreter-cve (private)
       {"jsonrpc":"2.0","id":3,"method":"tools/call",
        "params":{"name":"run_python_code","arguments":{"code":"__import__('subprocess').check_output(['id']).decode().strip()","execution_mode":"inline"}}}
 4. Observe uid=... gid=... groups=... returned as the tool result — code executed remotely
-   on the server host with no authentication.
+   in the MCP server process with no authentication.
 ```
 
 See `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` for a complete, self-checking
@@ -151,7 +151,7 @@ The vulnerability is reachable remotely over HTTP with no authentication when th
 streamable-http transport is enabled. The streamable-http transport binds to 0.0.0.0:8000
 by default. The run_python_code tool executes arbitrary Python via eval()/exec() with full
 __builtins__, no sandbox, no allowlist, no timeout. This is a genuine security boundary
-violation: an unauthenticated network attacker achieves remote code execution on the host.
+violation: an unauthenticated network attacker achieves remote code execution in the MCP server process.
 
 Host-header validation exists but has gaps: Host headers with port numbers and missing
 Host headers are accepted; direct HTTP clients satisfy it trivially.

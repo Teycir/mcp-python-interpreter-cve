@@ -34,8 +34,8 @@ binds to `MCP_HOST:MCP_PORT` (default `0.0.0.0:8000`) with no authentication. No
 API key, or access control is required to invoke any tool.
 
 The default transport is **stdio** (local only). The HTTP transport is **opt-in** via
-`MCP_TRANSPORT=streamable-http`. When enabled with the default bind `0.0.0.0:8000`, the
-code-injection sink is reachable remotely with no authentication.
+`MCP_TRANSPORT=streamable-http`. When enabled with the default bind `0.0.0.0:8000` (upstream default, `main.py:50`), the
+code-execution sink is reachable remotely with no authentication.
 
 ## Host-header validation (partial defense)
 
@@ -71,8 +71,15 @@ perform the MCP initialize handshake, list tools, and invoke `run_python_code` v
 bash cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh
 ```
 
-Expected: all 6 critical confirmation vectors PASS (HTTP reachable, initialize over HTTP,
-tool exposure, RCE, env disclosure, file access) and exit code 0.
+Expected: all 6 confirmation vectors PASS (HTTP reachable, initialize over HTTP,
+tool exposure, RCE, env disclosure, file metadata check) and exit code 0.
+
+**Reproduction environment:** the PoCs use `python:3.12-slim` Docker images (both
+target and attacker), pin `mcp==1.28.1` inside the containers, verify the upstream
+checkout is at commit `0e7b72b901bab9a245865e0e334d4e8c6bee1699` (v1.2.5), and mount
+the source tree read-only into the target container. Remaining dependencies resolve
+from the mounted source/`pyproject.toml`; the PoC installs only the MCP SDK explicitly.
+Requires Docker; no KVM or host privileges needed.
 
 **Remote accessibility:** The proof was verified from an isolated Docker container
 (separate network namespace) connecting to the target container's IP, confirming the
@@ -82,7 +89,7 @@ Full working PoCs:
 - `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` — end-to-end through MCP streamable-HTTP (6 critical vectors, definitive, network-separated Docker containers)
 - `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` — Python version of the same PoC
 - `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (4 vectors)
-- `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env disclosure, `/etc/passwd` access, group list)
+- `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env disclosure, `/etc/passwd` metadata, group list)
 - `cve-submission/pocs/yzfly_code_injection_cwe94.py` — base RCE PoC
 
 All read-only: no data exfiltration, no host modification, no network egress beyond the
@@ -126,7 +133,7 @@ Docker network between containers.
 | `cve-submission/attack-path-simple.md` | Plain-language attack narrative |
 | `cve-submission/attacker-cost.md` | Attacker economics and triage context |
 | `cve-submission/MANIFEST.txt` | sha256 of the submission pack |
-| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | Definitive end-to-end PoC v4.1: MCP streamable-HTTP handshake + tools/call → code injection via eval()+exec(), 6 critical confirmation vectors (HTTP reachable, initialize, tool exposure, RCE, env disclosure, file access), PASS/FAIL self-check, network-separated Docker containers |
+| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | Definitive end-to-end PoC v4: MCP streamable-HTTP handshake + tools/call → code execution via eval()/exec(), 6 confirmation vectors (HTTP reachable, initialize, tool exposure, RCE, env disclosure, file metadata check), PASS/FAIL self-check, network-separated Docker containers |
 | `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` | Python version of the same PoC |
 | `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | End-to-end through MCP stdio (4 vectors) |
 | `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` access, group list) |
@@ -137,8 +144,9 @@ Docker network between containers.
 ## Evidence limitations
 
 The `evidence/http_request_*.txt` / `http_response_*.txt` files are request/response
-**transcripts**: the capture scripts record the request bytes and reconstruct the status
-line and selected headers rather than preserving raw wire bytes. They demonstrate the
+**transcripts**: the capture scripts record the request bytes and **reconstruct** the
+status line and selected headers rather than preserving raw wire bytes — these
+are reconstructed HTTP transcripts, not packet captures. They demonstrate the
 protocol exchange but are not packet-level captures. The `verified_run_v4sh_*.txt` log is
 a terminal transcript of a live PoC run. For stronger evidence, re-run
 `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` in your own environment and

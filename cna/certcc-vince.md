@@ -13,7 +13,7 @@ mcp-python-interpreter, v1.2.5 and all earlier versions
 
 ## Impact
 
-Remote code execution on the host running the MCP server, as the server user. Credential
+Remote code execution in the MCP server process, with the privileges of the server process. Credential
 disclosure, subprocess spawning, network egress; container/VM escape only via deployment-specific group memberships (not demonstrated)
 (via docker/libvirt/kvm group membership).
 

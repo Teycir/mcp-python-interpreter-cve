@@ -4,7 +4,7 @@
 > No notice has been sent; no private reporting channel exists on the repository.
 
 To: yzfly <ethereal_ai@hotmail.com> (author contact from pyproject.toml; no dedicated security contact or private reporting channel exists)
-Subject: SECURITY: mcp-python-interpreter v1.2.5 — code injection / RCE via run_python_code (CWE-94)
+Subject: SECURITY: mcp-python-interpreter v1.2.5 — unauthenticated RCE via run_python_code over HTTP (CWE-306)
 
 Dear maintainer,
 
@@ -16,8 +16,8 @@ latest release v1.2.5).
 The MCP tool run_python_code(code: str) executes user-supplied Python text in the server
 process via eval() and exec() with __builtins__ fully exposed (server.py:66, 101-107). There
 is no sandbox, no restricted builtins, no allowlist, and no timeout for inline mode. Any MCP
-client or agent that can invoke run_python_code achieves arbitrary code execution on the host
-as the server user.
+client or agent that can invoke run_python_code achieves arbitrary code execution in the
+MCP server process, with the privileges of that process.
 
 I verified this against a local v1.2.5 install: environment variables were disclosed,
 /etc/passwd was readable, and command execution succeeded — all via read-only PoCs against
