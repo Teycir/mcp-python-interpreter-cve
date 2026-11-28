@@ -1,0 +1,19 @@
+# Upstream defaults verification — mcp-python-interpreter
+# Repo: https://github.com/yzfly/mcp-python-interpreter
+# Commit: 0e7b72b901bab9a245865e0e334d4e8c6bee1699 (tag: v1.2.5)
+# File: mcp_python_interpreter/main.py @ HEAD
+
+## transport default (main.py:35)
+    transport = os.environ.get('MCP_TRANSPORT', 'stdio')
+
+## host/port defaults (main.py:50-51)
+    options = {
+        'host': os.environ.get('MCP_HOST', '0.0.0.0'),
+        'port': int(os.environ.get('MCP_PORT', '8000')),
+    }
+
+## pyproject dependencies
+dependencies = [
+    # Use the MCP SDK's server directly; the standalone fastmcp package is not needed.
+    "mcp>=1.8.0,<3",
+]

@@ -78,11 +78,9 @@ enabled and bound to a network-reachable interface.
 
 The attacker obtains code execution in the MCP server process with the privileges of
 that process (root inside the tested container). Environment variables are readable
-(process env disclosure); files readable by the server user are accessible in principle
-(unrestricted `open()`; the PoC demonstrated `/etc/passwd` metadata). Subprocess spawning
-and network egress are possible. If the server account has docker/libvirt/kvm/sudo group
-membership, container or VM escape may be possible in some deployments — not demonstrated
-and deployment-specific.
+(process env disclosure); file content readable by the server user is accessible in
+principle via unrestricted `open()` — the PoC demonstrated `/etc/passwd` metadata only.
+Subprocess spawning and network egress are possible.
 
 Severity: Critical (CVSS 3.1 9.8, AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H) when HTTP transport
 is enabled and network-exposed.

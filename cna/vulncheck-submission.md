@@ -19,13 +19,13 @@ Missing Authentication for Critical Function (CWE-306) exposing MCP tool run_pyt
 
 mcp-python-interpreter's run_python_code MCP tool runs user-supplied Python text in the server
 process via eval()/exec() with full __builtins__, no sandbox, no allowlist, no timeout.
-Arbitrary code execution as the server user; environment variables, arbitrary files, and
-subprocesses are accessible. Server account held sudo/docker/libvirt/kvm groups (container/VM
-escape surface).
+Arbitrary code execution as the server user; environment variables and subprocesses are
+accessible, and file content readable by the server user is reachable in principle via
+unrestricted `open()` (the PoC demonstrated `/etc/passwd` metadata only).
 
 ## Impact
 
-Unauthenticated RCE in the MCP server process (privileges of the server process; root inside the tested container) — arbitrary code execution, env-var disclosure, file read as the server user. Container/VM escape only via deployment-specific group memberships — not demonstrated.
+Unauthenticated RCE in the MCP server process (privileges of the server process; root inside the tested container) — arbitrary code execution and env-var disclosure demonstrated; `/etc/passwd` metadata access demonstrated (content read implied by unrestricted execution, not captured).
 
 CVSS 3.1: 9.8 Critical — AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
 

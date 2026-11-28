@@ -20,13 +20,14 @@ client or agent that can invoke run_python_code achieves arbitrary code executio
 MCP server process, with the privileges of that process.
 
 I verified this against a local v1.2.5 install: environment variables were disclosed,
-/etc/passwd was readable, and command execution succeeded — all via read-only PoCs against
+/etc/passwd accessibility was verified (metadata), and command execution succeeded — all via read-only PoCs against
 localhost. No third-party systems were contacted and no data was exfiltrated.
 
 ## Affected versions
 
 v1.2.5 (verified at commit `0e7b72b`); earlier releases not individually verified. The
-code path is the documented default behavior.
+code path is the documented default behavior. Upstream defaults verified in
+`evidence/upstream_defaults_v1.2.5.txt`.
 
 ## Severity
 

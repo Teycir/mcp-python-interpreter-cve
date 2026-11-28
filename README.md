@@ -35,7 +35,7 @@ binds to `MCP_HOST:MCP_PORT` (default `0.0.0.0:8000`, `main.py:50` @ `0e7b72b`) 
 API key, or access control is required to invoke any tool.
 
 The default transport is **stdio** (local only). The HTTP transport is **opt-in** via
-`MCP_TRANSPORT=streamable-http`. When enabled with the default bind `0.0.0.0:8000` (upstream default, `main.py:50`), the
+`MCP_TRANSPORT=streamable-http`. When enabled with the default bind `0.0.0.0:8000` (upstream default, `main.py:50` — verbatim source in `evidence/upstream_defaults_v1.2.5.txt`), the
 code-execution sink is reachable remotely with no authentication.
 
 ## Host-header validation (partial defense)
@@ -133,14 +133,16 @@ Docker network between containers.
 | `cve-submission/advisory.md` | Full advisory: metadata, description, PoC, impact, fix |
 | `cve-submission/attack-path-simple.md` | Plain-language attack narrative |
 | `cve-submission/attacker-cost.md` | Attacker economics and triage context |
-| `cve-submission/MANIFEST.txt` | sha256 of the submission pack |
+| `cve-submission/MANIFEST.txt` | sha256 of **all** repo files (except `.git/` and itself) — regenerate with `find . -type f ! -path './.git/*' ! -name MANIFEST.txt | sort | xargs sha256sum` from repo root, then prefix paths |
 | `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | Definitive end-to-end PoC v4: MCP streamable-HTTP handshake + tools/call → code execution via eval()/exec(), 6 confirmation vectors (HTTP reachable, initialize, tool exposure, RCE, env disclosure, file metadata check), PASS/FAIL self-check, network-separated Docker containers |
 | `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` | Python version of the same PoC |
 | `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | End-to-end through MCP stdio (4 vectors) |
 | `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` access, group list) |
 | `cve-submission/pocs/yzfly_code_injection_cwe94.py` | Base RCE PoC |
+| `REPRODUCE.md` | Complete reproduction environment: Docker setup, pinned commit, dependency inventory (`mcp>=1.8.0,<3` only + stdlib), expected output, known limitations |
 | `report_20261127_212639.md` | Full assessment report |
-| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128b.txt` run log (supersedes `verified_run_v4sh_20261128.txt`, which predates the CWE-306 relabeling) and `capture_http_traffic.*` capture scripts |
+| `evidence/upstream_defaults_v1.2.5.txt` | Verbatim upstream source at pinned commit `0e7b72b`: transport default `stdio`, bind default `0.0.0.0:8000` (`main.py:35,50`), dependency spec |
+| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128c.txt` run log — banner `HARDENED PROOF v4`, records PoC sha256 `ad42968a…`, image digest `python@sha256:191083cd…`, Python 3.12.16, target log tail (supersedes `…b.txt`/`…20261128.txt`, which predate relabeling; note: transcript's script hash predates a cosmetic pip-freeze logging addition) and `capture_http_traffic.*` capture scripts |
 
 ## Evidence limitations
 

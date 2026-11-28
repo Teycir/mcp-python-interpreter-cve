@@ -26,7 +26,7 @@ code execution as the server user.
 
 ## Impact
 
-Unauthenticated remote code execution in the MCP server process with the privileges of that process; environment-variable disclosure; file read as the server user; subprocess spawning; network egress. Container/VM escape only via deployment-specific group memberships — not demonstrated.
+Unauthenticated remote code execution in the MCP server process, with the privileges of that process (root inside the tested container). Demonstrated: arbitrary code execution, environment-variable disclosure, subprocess execution, `/etc/passwd` metadata access (existence/readability — file *content* was not captured; content read is implied by unrestricted `open()` but not demonstrated).
 
 ## Severity
 

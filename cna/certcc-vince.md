@@ -14,7 +14,7 @@ mcp-python-interpreter, v1.2.5 (verified at commit `0e7b72b`); earlier releases 
 ## Impact
 
 Remote code execution in the MCP server process, with the privileges of the server process. Credential
-disclosure, subprocess spawning, network egress; container/VM escape only via deployment-specific group memberships (not demonstrated)
+disclosure, subprocess spawning, network egress; file-content access implied by unrestricted execution (only /etc/passwd metadata demonstrated)
 (via docker/libvirt/kvm group membership).
 
 ## CVSS
