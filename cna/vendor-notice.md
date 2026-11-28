@@ -33,7 +33,7 @@ code path is the documented default behavior. Upstream defaults verified in
 
 Note: the vendor's own Dockerfile (@ `0e7b72b`) defaults the published image to streamable-http on 0.0.0.0:8000 with DNS-rebinding protection disabled, for MCP-registry deployment — so container deployments ship unauthenticated by default — verified end-to-end against an image built from the pinned Dockerfile with zero env overrides (PASS 8/8).
 
-Critical (proposed) — CVSS 3.1 9.8 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H), applicable when the opt-in streamable-http transport is enabled and network-reachable. CWE-306 (Improper Authentication for Critical Function) primary; CWE-862 (Missing Authorization) possible alternative; CWE-94 (code injection mechanism) secondary.
+Critical (proposed) — CVSS 3.1 9.8 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H), applicable when the opt-in streamable-http transport is enabled and network-reachable. CWE-306 (Missing Authentication for Critical Function) primary; CWE-862 (Missing Authorization) possible alternative; CWE-94 (code injection mechanism) secondary.
 
 ## Recommended fix
 

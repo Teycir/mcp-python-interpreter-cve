@@ -16,7 +16,7 @@ v1.2.5 (latest, verified at commit `0e7b72b`); earlier releases not individually
 
 ## Vulnerability class
 
-Improper Authentication for Critical Function (CWE-306); Code Injection (CWE-94, execution mechanism)
+Missing Authentication for Critical Function (CWE-306); Code Injection (CWE-94, execution mechanism)
 
 ## Description
 

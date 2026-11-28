@@ -16,7 +16,7 @@ verified at commit `0e7b72b` / v1.2.5, `main.py:50`).
 | Fixed in | none — upstream has not responded |
 | Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8 (proposed)** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
 | Severity | Underlying code injection exists in stdio (default transport, local-only) — not scored separately as a remote vulnerability |
-| CWE | CWE-306 (Improper Authentication for Critical Function) — primary; CWE-94 (Improper Control of Generation of Code) — execution mechanism; CWE-862 (Missing Authorization) — secondary |
+| CWE | CWE-306 (Missing Authentication for Critical Function) — primary; CWE-94 (Improper Control of Generation of Code) — execution mechanism; CWE-862 (Missing Authorization) — secondary |
 | CVE | none assigned yet — submission in progress |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
 | Vendor contact | ethereal_ai@hotmail.com (author email in pyproject.toml) |
@@ -100,6 +100,7 @@ Full working PoCs:
 - `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (4 vectors)
 - `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env disclosure, `/etc/passwd` metadata, group list)
 - `cve-submission/pocs/yzfly_code_injection_cwe94.py` — base RCE PoC
+- `cve-submission/pocs/exfil_listener.py` — auxiliary helper from earlier PoC iterations (loopback listener simulating an exfil target); not part of the definitive proof chain
 
 All read-only: no data exfiltration, no host modification, no network egress beyond the
 Docker network between containers.
@@ -149,9 +150,10 @@ Docker network between containers.
 | `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | End-to-end through MCP stdio (4 vectors) |
 | `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` access, group list) |
 | `cve-submission/pocs/yzfly_code_injection_cwe94.py` | Base RCE PoC |
+| `cve-submission/pocs/exfil_listener.py` | Auxiliary helper (earlier exfil simulation); not part of the definitive chain |
 | `REPRODUCE.md` | Complete reproduction environment: Docker setup, pinned commit, dependency inventory (`mcp>=1.8.0,<3` only + stdlib), expected output, known limitations |
 | `report_20261127_212639.md` | Full assessment report |
-| `evidence/upstream_dockerfile_v1.2.5.txt` | Verbatim upstream `Dockerfile` @ `0e7b72b`: image defaults to streamable-http on `0.0.0.0:8000`, `EXPOSE 8000`, `MCP_DISABLE_DNS_REBINDING_PROTECTION=true` |
+| `evidence/upstream_dockerfile_v1.2.5.txt` | Verbatim upstream `Dockerfile` @ `0e7b72b`: image defaults to streamable-http on `0.0.0.0:8000`, `EXPOSE 8000`, `MCP_DISABLE_DNS_REBINDING_PROTECTION=true`. (Its comment mentions `fastmcp>=2.0.0` deps — a stale comment; the pinned `pyproject.toml` requires only `mcp>=1.8.0,<3`.) |
 | `evidence/upstream_defaults_v1.2.5.txt` | Verbatim upstream source at pinned commit `0e7b72b`: transport default `stdio`, bind default `0.0.0.0:8000` (`main.py:35,50`), dependency spec |
 | `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128d.txt` (v4 PoC) and `verified_run_dockerfile_default_20261128.txt` (vendor-default image, PASS 8/8) run logs — banner `HARDENED PROOF v4`, records the exact PoC sha256 matching the distributed script, image digest `python@sha256:191083cd…`, Python 3.12.16, pip freeze, target log tail. Older transcripts archived under `evidence/archive/` (superseded labels/provenance) and `capture_http_traffic.*` capture scripts |
 

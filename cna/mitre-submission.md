@@ -31,7 +31,7 @@ v1.2.5 and binds to 0.0.0.0:8000 by default when enabled via MCP_TRANSPORT=strea
 ## Vulnerability type
 
 ```
-CWE-306: Improper Authentication for Critical Function (primary); CWE-862: Missing Authorization (possible alternative); CWE-94: Improper Control of Generation of Code (execution mechanism, not the root defect)
+CWE-306: Missing Authentication for Critical Function (primary); CWE-862: Missing Authorization (possible alternative); CWE-94: Improper Control of Generation of Code (execution mechanism, not the root defect)
 ```
 
 ## Description
@@ -138,7 +138,10 @@ If no response is received, this is submitted as CNA of last resort.
             from an isolated Docker container (separate network namespace)
 2026-11-27  vendor contact identified (ethereal_ai@hotmail.com in pyproject.toml)
 2026-11-27  vendor notification attempted via email but could not be delivered
-2026-11-27  this CVE submission (vendor notification pending retry)
+2026-11-28  vendor Dockerfile @ 0e7b72b built and attacked with zero env overrides —
+            unauthenticated RCE confirmed (PASS 8/8), evidence archived
+2026-11-28  this CVE submission (vendor notification still undelivered — no SMTP in
+            authoring environment; send attempted manually is pending)
 ```
 
 ## Notes for the reviewer
@@ -157,6 +160,21 @@ Vendor contact exists (ethereal_ai@hotmail.com) but email delivery could not be 
 Vendor notification will be retried before CNA submission. If no response is received,
 assignment as CNA of last resort is requested.
 ```
+
+## Public-disclosure plan (MITRE CNA-LR requirement)
+
+MITRE's CNA-LR publishes records only for publicly disclosed vulnerabilities. Our plan:
+
+1. Attempt vendor notification via the author email (ethereal_ai@hotmail.com); if
+   delivered, allow a reasonable coordination window.
+2. Publish the disclosure write-up publicly — this repository
+   (github.com/Teycir/mcp-python-interpreter-cve) or a GitHub Security Advisory — no
+   later than CVE ID reservation, since the technical details are already reproducible
+   from public upstream source.
+3. State the public URL in the CVE form so the CNA-LR can publish the record.
+
+We do not intend to keep the finding private indefinitely; publication is planned,
+coordinated if the vendor responds.
 
 ## After submitting
 
