@@ -23,7 +23,7 @@ No SECURITY.md and no GitHub private vulnerability reporting channel on the repo
 
 ```
 v1.2.5 (latest release at time of report, 2026-11-01; verified at commit `0e7b72b`). Earlier releases not individually verified.
-The eval()/exec() code path is present in every release and is the documented default behavior
+The eval()/exec() code path is present at the audited v1.2.5 commit and is the documented default behavior (earlier releases not individually verified)
 (execution_mode="inline"). The streamable-http transport with no authentication is present in
 v1.2.5 and binds to 0.0.0.0:8000 by default when enabled via MCP_TRANSPORT=streamable-http.
 ```

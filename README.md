@@ -72,8 +72,9 @@ perform the MCP initialize handshake, list tools, and invoke `run_python_code` v
 bash cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh
 ```
 
-Expected: all 6 confirmation vectors PASS (HTTP reachable, initialize over HTTP,
-tool exposure, RCE, env disclosure, file metadata check) and exit code 0.
+Expected: six counted confirmation checks PASS (initialize, tool exposure, RCE,
+env disclosure, file metadata check, mitigation bypass) after a network-reachability
+preflight, exit code 0.
 
 **Reproduction environment:** the PoCs use `python:3.12-slim` Docker images (both
 target and attacker), pin `mcp==1.28.1` inside the containers, verify the upstream
@@ -87,8 +88,8 @@ Requires Docker; no KVM or host privileges needed.
 vulnerability is reachable from a different network context.
 
 Full working PoCs:
-- `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` — end-to-end through MCP streamable-HTTP (6 critical vectors, definitive, network-separated Docker containers)
-- `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` — Python version of the same PoC
+- `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` — **canonical reproducer**: end-to-end through MCP streamable-HTTP (6 counted checks + reachability preflight, network-separated Docker containers, hash-matched transcript)
+- `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` — alternative implementation of the same PoC (no equivalent transcript)
 - `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` — end-to-end through MCP stdio (4 vectors)
 - `cve-submission/pocs/yzfly_severe_code_injection.py` — severe PoC (env disclosure, `/etc/passwd` metadata, group list)
 - `cve-submission/pocs/yzfly_code_injection_cwe94.py` — base RCE PoC
@@ -135,8 +136,8 @@ Docker network between containers.
 | `cve-submission/attack-path-simple.md` | Plain-language attack narrative |
 | `cve-submission/attacker-cost.md` | Attacker economics and triage context |
 | `cve-submission/MANIFEST.txt` | sha256 of **all** repo files (except `.git/` and itself) — regenerate with `find . -type f ! -path './.git/*' ! -name MANIFEST.txt | sort | xargs sha256sum` from repo root, then prefix paths |
-| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | Definitive end-to-end PoC v4: MCP streamable-HTTP handshake + tools/call → code execution via eval()/exec(), 6 confirmation vectors (HTTP reachable, initialize, tool exposure, RCE, env disclosure, file metadata check), PASS/FAIL self-check, network-separated Docker containers |
-| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` | Python version of the same PoC |
+| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` | **Canonical reproducer** — end-to-end MCP streamable-HTTP PoC; 6 counted checks + reachability preflight; hash-matched run transcript in `evidence/` |
+| `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.py` | Alternative implementation (no equivalent transcript) |
 | `cve-submission/pocs/yzfly_hardened_mcp_stdio_proof.py` | End-to-end through MCP stdio (4 vectors) |
 | `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` access, group list) |
 | `cve-submission/pocs/yzfly_code_injection_cwe94.py` | Base RCE PoC |
