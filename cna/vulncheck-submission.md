@@ -13,7 +13,7 @@ v1.2.5 (latest release) and all earlier versions
 
 ## Vulnerability type
 
-Code Injection (CWE-94) via MCP tool run_python_code
+Missing Authentication for Critical Function (CWE-306) exposing MCP tool run_python_code (CWE-94 mechanism)
 
 ## Description
 
@@ -25,8 +25,7 @@ escape surface).
 
 ## Impact
 
-Full host compromise as the server user — credential disclosure via env vars, file read, code
-execution, container/VM escape.
+Unauthenticated RCE in the MCP server process (privileges of the server process; root inside the tested container) — arbitrary code execution, env-var disclosure, file read as the server user. Container/VM escape only via deployment-specific group memberships — not demonstrated.
 
 CVSS 3.1: 9.8 Critical — AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
 

@@ -31,7 +31,7 @@ v1.2.5 and binds to 0.0.0.0:8000 by default when enabled via MCP_TRANSPORT=strea
 ## Vulnerability type
 
 ```
-CWE-94: Improper Control of Generation of Code ("Code Injection")
+CWE-306: Improper Authentication for Critical Function (primary); CWE-94: Improper Control of Generation of Code (execution mechanism); CWE-862: Missing Authorization (secondary)
 CWE-306: Improper Authentication for Critical Function (secondary)
 ```
 
@@ -58,12 +58,13 @@ Reproduced on v1.2.5:
 - Invoked run_python_code over HTTP via tools/call — arbitrary code executed
 - Environment variables, /etc/passwd, and group membership all accessible over HTTP
 
-DNS rebinding protection exists but has gaps: Host headers with port numbers (e.g.
+Host-header validation exists but has gaps: Host headers with port numbers (e.g.
 "127.0.0.1:8000") and missing Host headers are accepted; Host headers without port or with
-domain names are rejected (421 Misdirected Request). Direct HTTP clients are not protected.
+domain names are rejected (421 Misdirected Request). Direct HTTP clients are not protected
+(the check matches the header string, not the peer address).
 
 Vendor contact: ethereal_ai@hotmail.com (author email in pyproject.toml). Vendor notification
-attempted but email delivery could not be completed (no SMTP server). No vendor response.
+attempted but email delivery could not be completed (no SMTP server configured in this environment). No vendor response received.
 
 CVSS 3.1: 9.8 Critical (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H) when the HTTP transport is
 enabled and network-exposed.
@@ -76,10 +77,13 @@ Arbitrary code execution in the MCP server process as the server user,
 reachable remotely over HTTP with no authentication when the streamable-http transport is
 enabled and bound to a network-reachable interface.
 
-Credentials (LLM API keys, cloud credentials, database passwords) are disclosed via environment
-variables. Files (~/.ssh/id_rsa, .env, source code) are readable. Subprocess spawning and
-network egress are possible. If the server account has docker/libvirt/kvm group membership,
-container and VM escape is possible (deployment-specific).
+The attacker obtains code execution in the MCP server process with the privileges of
+that process (root inside the tested container). Environment variables are readable
+(process env disclosure); files readable by the server user are accessible in principle
+(unrestricted `open()`; the PoC demonstrated `/etc/passwd` metadata). Subprocess spawning
+and network egress are possible. If the server account has docker/libvirt/kvm/sudo group
+membership, container or VM escape may be possible in some deployments — not demonstrated
+and deployment-specific.
 
 Severity: Critical (CVSS 3.1 9.8, AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H) when HTTP transport
 is enabled and network-exposed.
@@ -149,8 +153,8 @@ by default. The run_python_code tool executes arbitrary Python via eval()/exec()
 __builtins__, no sandbox, no allowlist, no timeout. This is a genuine security boundary
 violation: an unauthenticated network attacker achieves remote code execution on the host.
 
-DNS rebinding protection exists but has gaps: Host headers with port numbers and missing
-Host headers are accepted; direct HTTP clients bypass it.
+Host-header validation exists but has gaps: Host headers with port numbers and missing
+Host headers are accepted; direct HTTP clients satisfy it trivially.
 
 Vendor contact exists (ethereal_ai@hotmail.com) but email delivery could not be completed.
 Vendor notification will be retried before CNA submission. If no response is received,

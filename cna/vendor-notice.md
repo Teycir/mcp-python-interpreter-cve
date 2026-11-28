@@ -1,9 +1,9 @@
 # Vendor notice — mcp-python-interpreter (template, not sent)
 
-> This is a draft notice prepared for sending once a vendor contact channel is established.
+> This notice is prepared but has NOT been delivered — no SMTP server is configured in this environment. It is ready to send to the address above.
 > No notice has been sent; no private reporting channel exists on the repository.
 
-To: yzfly (security contact — not yet located)
+To: yzfly <ethereal_ai@hotmail.com> (author contact from pyproject.toml; no dedicated security contact or private reporting channel exists)
 Subject: SECURITY: mcp-python-interpreter v1.2.5 — code injection / RCE via run_python_code (CWE-94)
 
 Dear maintainer,
@@ -30,7 +30,7 @@ present in every release.
 
 ## Severity
 
-Critical — CVSS 3.1 9.8 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H). CWE-94 (Code Injection),
+Critical (proposed) — CVSS 3.1 9.8 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H), applicable when the opt-in streamable-http transport is enabled and network-reachable. CWE-306 (Improper Authentication for Critical Function) primary; CWE-94 (code injection mechanism) secondary;
 CWE-522 (Insufficiently Protected Credentials), CWE-73 (External Control of File Name or Path).
 
 ## Recommended fix
@@ -43,7 +43,7 @@ CWE-522 (Insufficiently Protected Credentials), CWE-73 (External Control of File
 
 ## Disclosure
 
-Because no security contact or private reporting channel exists on the repository, I am
+Because no dedicated security contact or private reporting channel exists on the repository, I am
 preparing a CNA submission (VulnCheck / VulDB / MITRE CVE form) as CNA of last resort. I
 intend to follow a coordinated disclosure process once a contact channel is available
 or a CVE is assigned. No fixed deadline is stated.

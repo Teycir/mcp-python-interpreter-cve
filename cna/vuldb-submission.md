@@ -16,7 +16,7 @@ v1.2.5 (latest), all earlier versions affected
 
 ## Vulnerability class
 
-Code Injection (CWE-94)
+Improper Authentication for Critical Function (CWE-306); Code Injection (CWE-94, execution mechanism)
 
 ## Description
 
@@ -26,8 +26,7 @@ code execution as the server user.
 
 ## Impact
 
-Full host compromise; credential disclosure via environment variables; arbitrary file read;
-subprocess spawning; network egress; container/VM escape (docker/libvirt/kvm groups).
+Unauthenticated remote code execution in the MCP server process with the privileges of that process; environment-variable disclosure; file read as the server user; subprocess spawning; network egress. Container/VM escape only via deployment-specific group memberships — not demonstrated.
 
 ## Severity
 

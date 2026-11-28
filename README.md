@@ -1,4 +1,4 @@
-# mcp-python-interpreter — Remote Code Execution via unauthenticated MCP streamable-HTTP transport (CWE-94)
+# mcp-python-interpreter — Unauthenticated remote code execution via MCP streamable-HTTP transport (CWE-306)
 
 `mcp-python-interpreter` exposes an MCP tool `run_python_code` that runs user-supplied Python
 code in the server process via `eval()` + `exec()` with full `__builtins__`, no sandbox, no
@@ -13,9 +13,9 @@ reachable remotely when the HTTP transport is explicitly enabled.
 | Audited | v1.2.5, commit `0e7b72b901bab9a245865e0e334d4e8c6bee1699` (2026-11-27) |
 | Affected | v1.2.5 (latest release at time of report) |
 | Fixed in | none — upstream has not responded |
-| Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
+| Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8 (proposed)** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
 | Severity | Underlying code injection exists in stdio (default transport, local-only) — not scored separately as a remote vulnerability |
-| CWE | CWE-94 (Improper Control of Generation of Code) — primary; CWE-306 (Improper Authentication for Critical Function) — secondary |
+| CWE | CWE-306 (Improper Authentication for Critical Function) — primary; CWE-94 (Improper Control of Generation of Code) — execution mechanism; CWE-862 (Missing Authorization) — secondary |
 | CVE | none assigned yet — submission in progress |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
 | Vendor contact | ethereal_ai@hotmail.com (author email in pyproject.toml) |
@@ -37,7 +37,7 @@ The default transport is **stdio** (local only). The HTTP transport is **opt-in*
 `MCP_TRANSPORT=streamable-http`. When enabled with the default bind `0.0.0.0:8000`, the
 code-injection sink is reachable remotely with no authentication.
 
-## DNS rebinding protection (partial defense)
+## Host-header validation (partial defense)
 
 The MCP SDK ships a transport-security layer that validates Host headers. Testing confirmed:
 
@@ -50,12 +50,13 @@ The MCP SDK ships a transport-security layer that validates Host headers. Testin
 
 This provides partial protection against browser-based attacks but does **not** protect
 against direct HTTP clients (curl, Python, custom tools) that send `Host: <ip>:<port>` or
-no Host header.
+no Host header. Note: this is a Host-header allowlist check, not a full DNS-rebinding
+defense — it is bypassable by any non-browser client.
 
-**DNS rebinding bypass:** The server accepts `Host: 127.0.0.1:8000` even when connecting
-to a non-loopback IP address (e.g., a Docker container IP). A remote attacker can bypass
-the DNS rebinding protection by sending `Host: 127.0.0.1:8000` while connecting to the
-target's actual IP address.
+**Host-header validation bypass (direct clients):** The server accepts `Host: 127.0.0.1:8000`
+even when the TCP connection targets a non-loopback IP (e.g., a Docker container IP). Any
+direct HTTP client can satisfy the check by sending `Host: 127.0.0.1:8000` while connecting
+to the target's actual address — the validation inspects the header, not the peer address.
 
 ## Reproduce
 
@@ -91,7 +92,12 @@ Docker network between containers.
 
 - **Affected:** v1.2.5 and all earlier releases — the `eval`/`exec` path is present in every
   version and is the documented, default behavior.
-- **Not a configuration issue:** the vulnerable code path has no flag to disable it.
+- **Not a missing-feature issue:** `run_python_code` executing Python is the product's
+  intended function; the vulnerability is that the opt-in HTTP transport exposes this
+  critical function with **no authentication** and a default `0.0.0.0` bind
+  (`main.py:35,50`). Whether this constitutes a vulnerability vs. an insecure-by-default
+  deployment is for the CNA to decide; we report it as missing authentication on a
+  safety-critical remote function.
 - **Not mitigated by `MCP_ALLOW_SYSTEM_ACCESS=0`** — that flag only gates file tools and
   `save_as` path checks (`server.py:140-149`); it does **not** protect the inline
   `eval()`/`exec()` code path (`server.py:573-606`) and does **not** add authentication to
@@ -109,8 +115,8 @@ Docker network between containers.
 4. Do not bind to `0.0.0.0` by default; bind to `127.0.0.1` unless explicitly opted out.
 5. Drop unnecessary supplementary groups (`sudo`, `docker`, `libvirt`, `kvm`) from the
    server account.
-6. Fix DNS rebinding protection to validate the Host header against the actual connection
-   IP address, not just pattern-match against localhost patterns.
+6. Strengthen Host-header validation to compare against the actual peer address, not
+   just pattern-match localhost strings.
 
 ## Evidence
 
@@ -126,6 +132,17 @@ Docker network between containers.
 | `cve-submission/pocs/yzfly_severe_code_injection.py` | Severe PoC (env disclosure, `/etc/passwd` access, group list) |
 | `cve-submission/pocs/yzfly_code_injection_cwe94.py` | Base RCE PoC |
 | `report_20261127_212639.md` | Full assessment report |
+| `evidence/` | Request/response **transcripts** (reconstructed status lines + selected headers + bodies — not raw wire captures), plus `verified_run_v4sh_20261128.txt` run log and `capture_http_traffic.*` capture scripts |
+
+## Evidence limitations
+
+The `evidence/http_request_*.txt` / `http_response_*.txt` files are request/response
+**transcripts**: the capture scripts record the request bytes and reconstruct the status
+line and selected headers rather than preserving raw wire bytes. They demonstrate the
+protocol exchange but are not packet-level captures. The `verified_run_v4sh_*.txt` log is
+a terminal transcript of a live PoC run. For stronger evidence, re-run
+`cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` in your own environment and
+preserve container logs, image digests, and raw HTTP dumps (e.g. `curl -v` or tcpdump).
 
 ## Disclosure
 

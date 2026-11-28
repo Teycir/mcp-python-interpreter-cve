@@ -41,6 +41,6 @@ Expected: `uid=... gid=... groups=...` in the tool result.
 
 ## 5. Disclosure
 
-No vendor contact channel exists (no SECURITY.md, private reporting disabled). Submit to a
+No official intake exists (no SECURITY.md, private reporting disabled); vendor email ethereal_ai@hotmail.com identified in pyproject.toml but undelivered from this environment. Submit to a
 CNA (VulnCheck / VulDB / MITRE CVE form) as CNA of last resort; coordinated disclosure
 once a CVE is assigned or a contact channel is established. No fixed deadline is stated to the vendor.
