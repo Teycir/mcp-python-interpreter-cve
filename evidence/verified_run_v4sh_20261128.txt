@@ -1,0 +1,61 @@
+=== v4.sh run 2026-11-28T00:21:57Z ===
+Attacker: mcp-attacker-v4 (separate network namespace)
+Network:  mcp-v4-net
+
+[0] Pre-flight checks...
+    Upstream repo found: /home/teycir/ResearchAIRedTeam/tier1_code_exec/yzfly-mcp-python-interpreter
+    Upstream commit 0e7b72b901bab9a245865e0e334d4e8c6bee1699 verified
+    MCP SDK 1.28.1 available
+
+[1] Creating Docker network for network separation...
+2868e5b6eb02aed612a3a900229526f6e4c82832925946ab90fb2378d26786bd
+    Network mcp-v4-net ready
+
+[2] Starting target container on 0.0.0.0:8000...
+    Target container mcp-target-v4 is listening on 0.0.0.0:8000
+    Target IP on mcp-v4-net: 172.19.0.2
+
+[3] Starting attacker container (separate network namespace)...
+200
+    Attacker container mcp-attacker-v4 can reach target at 172.19.0.2:8000
+
+[4] MCP initialize over HTTP (no authentication)...
+  [PASS] MCP initialize over HTTP (HTTP 200)
+        Session ID: none
+
+[5] Tool discovery over HTTP (no authentication)...
+  [PASS] run_python_code exposed via tools/list
+
+[6] Remote code execution over HTTP...
+  [PASS] RCE over HTTP via subprocess
+        Output: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Execution in session 'default' (
+
+[7] Environment disclosure over HTTP...
+  [PASS] Env disclosure over HTTP
+        Output: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"Execution in session 'default' (
+
+[8] File access outside working directory (/etc/passwd) over HTTP...
+  [PASS] File access outside cwd (/etc/passwd)
+        Output: {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"Execution in session 'default' (
+
+[9] MCP_ALLOW_SYSTEM_ACCESS=0 does NOT block inline exec...
+  [PASS] MCP_ALLOW_SYSTEM_ACCESS=0 does NOT block inline exec
+        Output: {"jsonrpc":"2.0","id":8,"result":{"content":[{"type":"text","text":"Execution in session 'default' (
+
+========================================================================
+SUMMARY
+========================================================================
+  Passed: 6
+  Failed: 0
+
+RESULT: PASS — all confirmation vectors demonstrated the vulnerability.
+          Remote code execution confirmed over MCP streamable-HTTP transport
+          from a separate network namespace (attacker container -> target container).
+          Root cause: user-controlled code reaches eval()/exec() with full
+          __builtins__, no sandbox, no allowlist, no inline timeout, NO
+          authentication, on a 0.0.0.0:8000 default bind (CWE-94).
+          MCP_ALLOW_SYSTEM_ACCESS=0 does NOT mitigate the code path.
+mcp-target-v4
+mcp-attacker-v4
+mcp-target-mitigation
+mcp-v4-net
