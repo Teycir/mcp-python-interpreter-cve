@@ -17,10 +17,10 @@ verified at commit `0e7b72b` / v1.2.5, `main.py:50`).
 | Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8 (proposed)** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
 | Severity | Underlying code injection exists in stdio (default transport, local-only) — not scored separately as a remote vulnerability |
 | CWE | CWE-306 (Missing Authentication for Critical Function) — primary; CWE-94 (Improper Control of Generation of Code) — execution mechanism; CWE-862 (Missing Authorization) — secondary |
-| CVE | none assigned yet — submission in progress |
+| CVE | VulnCheck report `8c676574-0a9b-4e08-8039-a4196a3b75a3` submitted 2026-12-04; CVE ID pending |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
 | Vendor contact | ethereal_ai@hotmail.com (author email in pyproject.toml) |
-| Status | Unfixed; no CVE/GHSA exists for this package; ready for CNA submission. Hardened end-to-end PoC verified through the real MCP streamable-HTTP transport (6/6 critical vectors PASS). Re-checked 2026-12-03: live unauthenticated `run_python_code` still reproduces at upstream HEAD. |
+| Status | Unfixed; no CVE/GHSA exists for this package; VulnCheck submitted 2026-12-04 (report `8c676574-0a9b-4e08-8039-a4196a3b75a3`). Hardened end-to-end PoC verified through the real MCP streamable-HTTP transport (6/6 critical vectors PASS). Re-checked 2026-12-03: live unauthenticated `run_python_code` still reproduces at upstream HEAD. |
 
 ## Issue
 
@@ -175,6 +175,7 @@ preserve container logs, image digests, and raw HTTP dumps (e.g. `curl -v` or tc
 | 2026-11-27 | Audit of v1.2.5 @ `0e7b72b`; hardened PoC suite passes |
 | 2026-11-28 01:11 | Vendor notice emailed to `ethereal_ai@hotmail.com` (sent copy `cna/vendor-notice-20261128T011131Z.eml`) |
 | 2026-12-03 14:35 | Fix re-check: upstream `main` still `0e7b72b`; unauthenticated MCP `initialize` + `run_python_code` HTTP 200, unique token returned, `uid 1000`; no auth code added |
+| **2026-12-04** | **VulnCheck submission received** — tracker `8c676574-0a9b-4e08-8039-a4196a3b75a3` (unauthenticated RCE via streamable-http, CWE-306 primary) |
 
 ## Disclosure
 
