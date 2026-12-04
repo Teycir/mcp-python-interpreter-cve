@@ -13,14 +13,14 @@ verified at commit `0e7b72b` / v1.2.5, `main.py:50`).
 | Source | `github.com/yzfly/mcp-python-interpreter` |
 | Audited | v1.2.5, commit `0e7b72b901bab9a245865e0e334d4e8c6bee1699` (2026-11-27) |
 | Affected | v1.2.5 (latest release at time of report) |
-| Fixed in | none — upstream has not responded |
+| Fixed in | none — upstream `main` unchanged at 2026-12-03 re-check (HEAD `0e7b72b`); no authentication added |
 | Severity | Critical **when HTTP transport is enabled and exposed** — CVSS 3.1 **9.8 (proposed)** `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` |
 | Severity | Underlying code injection exists in stdio (default transport, local-only) — not scored separately as a remote vulnerability |
 | CWE | CWE-306 (Missing Authentication for Critical Function) — primary; CWE-94 (Improper Control of Generation of Code) — execution mechanism; CWE-862 (Missing Authorization) — secondary |
 | CVE | none assigned yet — submission in progress |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
 | Vendor contact | ethereal_ai@hotmail.com (author email in pyproject.toml) |
-| Status | Unfixed; no CVE/GHSA exists for this package; ready for CNA submission. Hardened end-to-end PoC verified through the real MCP streamable-HTTP transport (6/6 critical vectors PASS). |
+| Status | Unfixed; no CVE/GHSA exists for this package; ready for CNA submission. Hardened end-to-end PoC verified through the real MCP streamable-HTTP transport (6/6 critical vectors PASS). Re-checked 2026-12-03: live unauthenticated `run_python_code` still reproduces at upstream HEAD. |
 
 ## Issue
 
@@ -167,6 +167,14 @@ protocol exchange but are not packet-level captures. The `verified_run_v4sh_*.tx
 a terminal transcript of a live PoC run. For stronger evidence, re-run
 `cve-submission/pocs/yzfly_hardened_mcp_http_proof_v4.sh` in your own environment and
 preserve container logs, image digests, and raw HTTP dumps (e.g. `curl -v` or tcpdump).
+
+## Timeline
+
+| Date (UTC) | Event |
+|---|---|
+| 2026-11-27 | Audit of v1.2.5 @ `0e7b72b`; hardened PoC suite passes |
+| 2026-11-28 01:11 | Vendor notice emailed to `ethereal_ai@hotmail.com` (sent copy `cna/vendor-notice-20261128T011131Z.eml`) |
+| 2026-12-03 14:35 | Fix re-check: upstream `main` still `0e7b72b`; unauthenticated MCP `initialize` + `run_python_code` HTTP 200, unique token returned, `uid 1000`; no auth code added |
 
 ## Disclosure
 

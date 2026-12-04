@@ -28,6 +28,6 @@ environment variables returned as the tool result.
 
 ## Contact
 
-Vendor email identified (ethereal_ai@hotmail.com, pyproject.toml); notification sent 2026-11-28 with evidence bundle, awaiting response. Submitted as CNA of last resort.
+Vendor email identified (ethereal_ai@hotmail.com, pyproject.toml); notification sent 2026-11-28 with evidence bundle, awaiting response. Fix re-check 2026-12-03: upstream `main` still `0e7b72b`; unauthenticated `run_python_code` still reproduces (HTTP 200, `uid 1000`). Submitted as CNA of last resort.
 
 Reporter: Teycir (github.com/Teycir)
