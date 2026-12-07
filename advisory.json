@@ -1,0 +1,63 @@
+{
+  "schema": "cve-repo-advisory/1",
+  "repo": "Teycir/mcp-python-interpreter-cve",
+  "as_of": "2026-12-07",
+  "source_of_truth": "This repository's own files. Null means not recorded here; never infer or invent values.",
+  "title": "mcp-python-interpreter: unauthenticated RCE via MCP streamable-HTTP transport (CWE-306)",
+  "product": {
+    "name": "yzfly/mcp-python-interpreter (PyPI `mcp-python-interpreter`)",
+    "upstream": "https://github.com/yzfly/mcp-python-interpreter"
+  },
+  "summary": "The `run_python_code` tool runs user-supplied Python via `eval()` + `exec()` with full `__builtins__`, no sandbox, no allowlist and no timeout. The `streamable-http` transport binds 0.0.0.0:8000 by default with no authentication, so the sink is remotely reachable when that transport is enabled.",
+  "affected": "v1.2.5 (latest release at time of report), commit 0e7b72b901bab9a245865e0e334d4e8c6bee1699 (2026-11-27)",
+  "fix_status": "None: upstream main unchanged at the 2026-12-03 re-check (HEAD 0e7b72b); no authentication added",
+  "cwe": [
+    "CWE-94",
+    "CWE-306",
+    "CWE-862"
+  ],
+  "findings": [
+    {
+      "id": null,
+      "title": "Unauthenticated RCE via `run_python_code` on the streamable-HTTP transport",
+      "severity": "Critical",
+      "cvss_version": "3.1",
+      "cvss_score": 9.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cwe": [
+        "CWE-306",
+        "CWE-94",
+        "CWE-862"
+      ],
+      "cve": null,
+      "status": "Unfixed; hardened end-to-end PoC verified over the real transport (6/6 critical vectors)",
+      "note": "Proposed score; applies when HTTP transport is enabled and exposed. The stdio default is local-only and not scored as remote."
+    }
+  ],
+  "cve": {
+    "ids": [],
+    "status": "No CVE/GHSA exists for this package (README)"
+  },
+  "related_cves": [],
+  "disclosure": "VulnCheck submitted 2026-12-04 (report 8c676574-0a9b-4e08-8039-a4196a3b75a3); CERT/CC and MITRE material in cna/",
+  "status": "Unfixed; submitted to VulnCheck 2026-12-04; no CVE assigned.",
+  "notes": [],
+  "files": {
+    "readme": "README.md",
+    "reports": [
+      "report_20261127_212639.md"
+    ],
+    "status_records": [],
+    "poc": [],
+    "evidence": [
+      "evidence/"
+    ],
+    "submission": [
+      "cna/",
+      "cve-submission/"
+    ],
+    "disclosure": [],
+    "assigned_cve_records": [],
+    "checksums": []
+  }
+}
